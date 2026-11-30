@@ -1,0 +1,1350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>AI Output Verifier</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f5f1;
+        --surface: #ffffff;
+        --surface-2: #efeee8;
+        --ink: #191c1f;
+        --ink-2: #454b52;
+        --ink-3: #7d848c;
+        --line: #dedbd2;
+        --line-strong: #c9c5b8;
+        --accent: #0d6a57;
+        --accent-strong: #084f40;
+        --accent-soft: #e3efec;
+        --ok: #1c7a35;
+        --ok-bg: #e6f3e9;
+        --ok-line: #b9dcc2;
+        --warn: #8f5d05;
+        --warn-bg: #fbf0d7;
+        --warn-line: #ecd3a0;
+        --bad: #b03327;
+        --bad-bg: #fbeae7;
+        --bad-line: #efc2bb;
+        --shadow: 0 1px 2px rgba(25, 28, 31, 0.05), 0 8px 28px rgba(25, 28, 31, 0.06);
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101214;
+          --surface: #171a1d;
+          --surface-2: #1e2226;
+          --ink: #e9ebee;
+          --ink-2: #aeb5bd;
+          --ink-3: #7e868f;
+          --line: #2b3036;
+          --line-strong: #3a4048;
+          --accent: #45c4a9;
+          --accent-strong: #6fd6bf;
+          --accent-soft: #17332c;
+          --ok: #5ec97b;
+          --ok-bg: #17301d;
+          --ok-line: #2c5236;
+          --warn: #e3ac45;
+          --warn-bg: #382b10;
+          --warn-line: #5f4a1e;
+          --bad: #ef8577;
+          --bad-bg: #3a1d18;
+          --bad-line: #63352c;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 28px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+      /* ---------- header ---------- */
+      .suite-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px 12px;
+        font-size: 13px;
+        color: var(--ink-3);
+        margin-bottom: 10px;
+      }
+      .suite-line .suite-name { font-weight: 600; color: var(--ink-2); letter-spacing: 0.01em; }
+      h1 {
+        font-size: clamp(26px, 4.6vw, 36px);
+        line-height: 1.15;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        margin: 0 0 10px;
+      }
+      .lede {
+        font-size: 17px;
+        color: var(--ink-2);
+        margin: 0 0 26px;
+        max-width: 62ch;
+      }
+      .lede strong { color: var(--ink); font-weight: 600; }
+
+      /* ---------- module tabs ---------- */
+      .modules {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .module {
+        appearance: none;
+        text-align: left;
+        font: inherit;
+        cursor: pointer;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+        color: var(--ink);
+      }
+      .module .m-num {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        color: var(--ink-3);
+        display: block;
+        margin-bottom: 2px;
+      }
+      .module .m-name { font-weight: 700; font-size: 16px; display: block; }
+      .module .m-desc { font-size: 13px; color: var(--ink-2); display: block; margin-top: 2px; line-height: 1.4; }
+      .module .m-state {
+        display: inline-block;
+        margin-top: 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--ink-2);
+      }
+      .module.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+      .module.active .m-state { background: var(--accent-soft); color: var(--accent-strong); }
+      .module:focus-visible, button:focus-visible, textarea:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .module-note {
+        font-size: 13.5px;
+        color: var(--ink-2);
+        min-height: 1.4em;
+        margin: 6px 2px 20px;
+      }
+
+      /* ---------- checker card ---------- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      .card label.field-label {
+        display: block;
+        font-weight: 600;
+        font-size: 15px;
+        margin-bottom: 8px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 168px;
+        resize: vertical;
+        font: inherit;
+        font-size: 15.5px;
+        line-height: 1.55;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+      }
+      textarea::placeholder { color: var(--ink-3); }
+      .under-input {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 12px;
+        font-size: 12.5px;
+        color: var(--ink-3);
+        margin-top: 6px;
+      }
+      .stakes { margin-top: 18px; }
+      .stakes .stakes-label { font-size: 13.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 8px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        appearance: none;
+        font: inherit;
+        font-size: 14px;
+        cursor: pointer;
+        padding: 7px 13px;
+        border-radius: 999px;
+        border: 1px solid var(--line-strong);
+        background: var(--surface);
+        color: var(--ink-2);
+      }
+      .chip[aria-pressed="true"] {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent-strong);
+        font-weight: 600;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .btn-primary {
+        appearance: none;
+        font: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        background: var(--accent);
+        color: #fff;
+        border: 1px solid var(--accent);
+        border-radius: var(--radius);
+        padding: 12px 26px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .btn-primary { color: #0b1512; }
+      }
+      .btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+      .btn-ghost {
+        appearance: none;
+        font: inherit;
+        font-size: 14.5px;
+        cursor: pointer;
+        background: transparent;
+        color: var(--ink-2);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        padding: 11px 16px;
+      }
+      .btn-ghost:hover { color: var(--ink); border-color: var(--ink-3); }
+      .samples {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-size: 13.5px;
+        color: var(--ink-3);
+      }
+      .sample-btn {
+        appearance: none;
+        font: inherit;
+        font-size: 13.5px;
+        cursor: pointer;
+        background: var(--surface-2);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 12px;
+      }
+      .sample-btn:hover { border-color: var(--ink-3); }
+      .form-msg { font-size: 14px; color: var(--bad); margin-top: 12px; min-height: 1.2em; }
+
+      /* ---------- results ---------- */
+      #results { margin-top: 26px; }
+      #results[hidden] { display: none; }
+      .verdict {
+        border-radius: 14px;
+        border: 1px solid;
+        padding: 20px 22px;
+      }
+      .verdict.ok { background: var(--ok-bg); border-color: var(--ok-line); }
+      .verdict.warn { background: var(--warn-bg); border-color: var(--warn-line); }
+      .verdict.bad { background: var(--bad-bg); border-color: var(--bad-line); }
+      .verdict .v-word {
+        font-size: clamp(22px, 4vw, 28px);
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        margin: 0 0 4px;
+      }
+      .verdict.ok .v-word { color: var(--ok); }
+      .verdict.warn .v-word { color: var(--warn); }
+      .verdict.bad .v-word { color: var(--bad); }
+      .verdict .v-why { margin: 0; font-size: 16px; color: var(--ink); max-width: 64ch; }
+      .verdict .v-stakes { margin: 8px 0 0; font-size: 14.5px; color: var(--ink-2); }
+      .meta-row {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        color: var(--ink-2);
+        margin: 14px 2px 0;
+      }
+      .section-title {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        margin: 30px 0 10px;
+      }
+      .section-title .hint { font-weight: 400; color: var(--ink-3); font-size: 13.5px; margin-left: 6px; }
+      .first-check {
+        background: var(--surface);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        padding: 16px 18px;
+        box-shadow: var(--shadow);
+      }
+      .first-check .fc-tag {
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--accent-strong);
+        margin-bottom: 6px;
+      }
+      .first-check .fc-title { font-weight: 600; font-size: 16.5px; margin: 0 0 4px; }
+      .first-check .fc-action { margin: 0; color: var(--ink-2); font-size: 15px; }
+      blockquote.snippet {
+        margin: 10px 0 0;
+        padding: 10px 12px;
+        background: var(--surface-2);
+        border-radius: 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--ink-2);
+        overflow-wrap: anywhere;
+      }
+      .finding {
+        display: grid;
+        grid-template-columns: 14px 1fr;
+        gap: 4px 12px;
+        padding: 13px 2px;
+        border-bottom: 1px solid var(--line);
+      }
+      .finding:last-child { border-bottom: none; }
+      .dot {
+        width: 10px; height: 10px; border-radius: 50%;
+        margin-top: 6px;
+      }
+      .dot.high { background: var(--bad); }
+      .dot.med { background: var(--warn); }
+      .dot.low { background: var(--ink-3); }
+      .finding .f-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+      .finding .f-title { font-weight: 600; font-size: 15.5px; }
+      .finding .f-sev { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+      .finding .f-action { color: var(--ink-2); font-size: 14.5px; margin-top: 2px; }
+      .finding blockquote.snippet { grid-column: 2; margin-top: 8px; }
+      .rollup { font-size: 14px; color: var(--ink-3); padding: 10px 2px 0; }
+
+      /* figures */
+      .figures-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .fig-row {
+        display: grid;
+        grid-template-columns: 130px 1fr auto;
+        gap: 6px 14px;
+        align-items: baseline;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .fig-row:last-child { border-bottom: none; }
+      .fig-val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; font-size: 15px; }
+      .fig-ctx { font-size: 13.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+      .fig-status { font-size: 12px; font-weight: 600; white-space: nowrap; }
+      .fig-status.sourced { color: var(--ok); }
+      .fig-status.unsourced { color: var(--warn); }
+      .fig-empty { padding: 14px 16px; color: var(--ink-2); font-size: 14.5px; }
+      .links-line { font-size: 13.5px; color: var(--ink-2); margin-top: 10px; overflow-wrap: anywhere; }
+
+      /* decision + packet */
+      .decision { display: flex; flex-wrap: wrap; gap: 8px; }
+      .decision button {
+        appearance: none;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        padding: 10px 18px;
+        border-radius: var(--radius);
+        border: 1px solid var(--line-strong);
+        background: var(--surface);
+        color: var(--ink);
+      }
+      .decision button[aria-pressed="true"] {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent-strong);
+        font-weight: 600;
+      }
+      .packet {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px 18px;
+      }
+      .packet p { margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); }
+      .packet pre {
+        margin: 0;
+        background: var(--surface-2);
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12.5px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: var(--ink);
+        max-height: 260px;
+        overflow-y: auto;
+      }
+      .packet .packet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .packet details { margin-top: 12px; }
+      .packet summary { cursor: pointer; font-size: 13.5px; color: var(--ink-2); }
+      .copy-note { font-size: 13px; color: var(--ok); min-height: 1.2em; }
+
+      /* ---------- evidence ---------- */
+      .evidence { margin-top: 54px; }
+      .evidence h2 {
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        margin: 0 0 6px;
+      }
+      .evidence .e-lede { color: var(--ink-2); margin: 0 0 20px; max-width: 64ch; font-size: 15.5px; }
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .stat {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px 18px;
+      }
+      .stat .s-num {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 27px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        display: block;
+        margin-bottom: 4px;
+      }
+      .stat .s-claim { font-size: 14.5px; color: var(--ink); display: block; line-height: 1.45; }
+      .stat .s-src { font-size: 12.5px; color: var(--ink-3); display: block; margin-top: 8px; }
+      .footnote {
+        font-size: 13px;
+        color: var(--ink-3);
+        margin-top: 16px;
+        max-width: 68ch;
+      }
+      footer {
+        margin-top: 48px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        font-size: 13.5px;
+        color: var(--ink-3);
+        max-width: 68ch;
+      }
+
+      @media (max-width: 640px) {
+        .wrap { padding: 20px 14px 48px; }
+        .modules { grid-template-columns: 1fr; }
+        .module .m-desc { display: inline; }
+        .card { padding: 16px; }
+        .stats { grid-template-columns: 1fr; }
+        .fig-row { grid-template-columns: 1fr auto; }
+        .fig-ctx { grid-column: 1 / -1; order: 3; }
+        .btn-primary { width: 100%; }
+        .actions .btn-ghost { flex: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="suite-line">
+        <span class="suite-name">Capabilities Orchestration Suite</span>
+        <span>Module 1 of 3 · Verify</span>
+      </div>
+
+      <h1>Check an AI output before you act on it.</h1>
+      <p class="lede">
+        Paste what an AI or an agent produced. You get <strong>one plain verdict</strong>,
+        the <strong>one thing to check first</strong>, and <strong>every figure in one list</strong>
+        so you can compare it against your source. About a minute, start to finish.
+      </p>
+
+      <div class="modules" role="group" aria-label="Suite modules">
+        <button type="button" class="module active" data-module="verify" aria-pressed="true">
+          <span class="m-num">01</span>
+          <span class="m-name">Verify</span>
+          <span class="m-desc">Check an output before you use it.</span>
+          <span class="m-state">Live now</span>
+        </button>
+        <button type="button" class="module" data-module="steer" aria-pressed="false">
+          <span class="m-num">02</span>
+          <span class="m-name">Steer</span>
+          <span class="m-desc">Guide the AI while it works, not after.</span>
+          <span class="m-state">Next</span>
+        </button>
+        <button type="button" class="module" data-module="breakdown" aria-pressed="false">
+          <span class="m-num">03</span>
+          <span class="m-name">Break down</span>
+          <span class="m-desc">Split a big job into steps you can check.</span>
+          <span class="m-state">After that</span>
+        </button>
+      </div>
+      <p class="module-note" id="moduleNote">
+        Verify comes first on purpose: of the three gaps the research measured, failing to check
+        AI output is the largest — and the most expensive.
+      </p>
+
+      <section class="card" aria-labelledby="pasteLabel">
+        <label class="field-label" id="pasteLabel" for="inputText">Paste the AI output</label>
+        <textarea
+          id="inputText"
+          placeholder="An email the AI drafted, a summary, a report, an agent's 'task complete' message — anything you're about to send, publish, or act on."
+        ></textarea>
+        <div class="under-input">
+          <span>Runs entirely on this page — nothing you paste is sent anywhere.</span>
+          <span class="mono" id="charCount">0 words</span>
+        </div>
+
+        <div class="stakes">
+          <div class="stakes-label" id="stakesLabel">What were you about to do with it? <span style="font-weight:400; color:var(--ink-3)">(optional — one tap)</span></div>
+          <div class="chips" role="group" aria-labelledby="stakesLabel">
+            <button type="button" class="chip" data-stakes="client" aria-pressed="false">Send it to a client</button>
+            <button type="button" class="chip" data-stakes="numbers" aria-pressed="false">Act on its numbers</button>
+            <button type="button" class="chip" data-stakes="publish" aria-pressed="false">Publish or share it</button>
+            <button type="button" class="chip" data-stakes="decide" aria-pressed="false">Base a decision on it</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" id="checkBtn">Check it</button>
+          <button type="button" class="btn-ghost" id="clearBtn">Clear</button>
+        </div>
+        <p class="form-msg" id="formMsg" role="alert"></p>
+
+        <div class="samples">
+          <span>No output handy? Try a sample:</span>
+          <button type="button" class="sample-btn" data-sample="email">Client email with problems</button>
+          <button type="button" class="sample-btn" data-sample="agent">Agent “task complete” report</button>
+          <button type="button" class="sample-btn" data-sample="clean">A careful, sourced summary</button>
+        </div>
+      </section>
+
+      <section id="results" hidden aria-live="polite">
+        <div class="verdict" id="verdictBox">
+          <p class="v-word" id="verdictWord"></p>
+          <p class="v-why" id="verdictWhy"></p>
+          <p class="v-stakes" id="verdictStakes"></p>
+        </div>
+        <p class="meta-row" id="metaRow"></p>
+
+        <h2 class="section-title">Check this first</h2>
+        <div class="first-check" id="firstCheck"></div>
+
+        <div id="moreFindingsWrap">
+          <h2 class="section-title">Then these <span class="hint">in order of importance</span></h2>
+          <div id="findingsList"></div>
+          <p class="rollup" id="rollup"></p>
+        </div>
+
+        <h2 class="section-title">Every figure it states <span class="hint">compare each one with your source</span></h2>
+        <div class="figures-card" id="figuresCard"></div>
+        <p class="links-line" id="linksLine"></p>
+
+        <h2 class="section-title">Your call</h2>
+        <div class="decision" role="group" aria-label="Your decision on this output">
+          <button type="button" data-decision="Checked — use it" aria-pressed="false">I’ve checked it — use it</button>
+          <button type="button" data-decision="Needs fixes" aria-pressed="false">Needs fixes</button>
+          <button type="button" data-decision="Rejected" aria-pressed="false">Reject it</button>
+        </div>
+
+        <h2 class="section-title">Handoff packet</h2>
+        <div class="packet">
+          <p>
+            The suite passes work between steps as a structured packet: what was checked, what was
+            found, and your call. Hand this to the next person — or the next agent — and nobody has
+            to re-do the check or guess what you decided.
+          </p>
+          <p>
+            Privacy note: the packet includes the full text you pasted, word for word — copying or
+            downloading it shares that text with whoever receives the file.
+          </p>
+          <pre id="packetSummary"></pre>
+          <div class="packet-actions">
+            <button type="button" class="btn-ghost" id="copyPacketBtn">Copy packet</button>
+            <button type="button" class="btn-ghost" id="downloadPacketBtn">Download packet (.json)</button>
+            <span class="copy-note" id="copyNote" role="status"></span>
+          </div>
+          <details>
+            <summary>View the full packet (JSON)</summary>
+            <pre id="packetJson" style="margin-top:10px"></pre>
+          </details>
+        </div>
+      </section>
+
+      <section class="evidence" aria-labelledby="evidenceTitle">
+        <h2 id="evidenceTitle">Why this is the step that matters</h2>
+        <p class="e-lede">
+          People are measurably good at getting AI to produce work, and measurably bad at checking
+          it. That gap — not the models — is where the money leaks.
+        </p>
+        <div class="stats">
+          <div class="stat">
+            <span class="s-num">66%</span>
+            <span class="s-claim">of employees rely on AI output without verifying it first.</span>
+            <span class="s-src">KPMG × University of Melbourne, global trust study</span>
+          </div>
+          <div class="stat">
+            <span class="s-num">8.5%</span>
+            <span class="s-claim">of users consistently verify AI outputs. Nearly 30% say they almost never spot AI falsehoods.</span>
+            <span class="s-src">Shanghai Jiao Tong University / CAS survey, 2025 (n=811)</span>
+          </div>
+          <div class="stat">
+            <span class="s-num">84.5% → 60–70%</span>
+            <span class="s-claim">Consultants’ accuracy fell by that much when an AI answered confidently — and wrong — on a task beyond its limits.</span>
+            <span class="s-src">Dell’Acqua et al., Harvard Business School, 2023</span>
+          </div>
+          <div class="stat">
+            <span class="s-num">37%</span>
+            <span class="s-claim">of the time AI saves is lost again to fixing its output — about 4 hours back for every 10 gained.</span>
+            <span class="s-src">Workday × Hanover Research, Nov 2025 (n=3,200)</span>
+          </div>
+          <div class="stat">
+            <span class="s-num">$186</span>
+            <span class="s-claim">per employee, per month — the estimated cost of “workslop”: polished AI output with nothing underneath.</span>
+            <span class="s-src">BetterUp Labs × Stanford, Harvard Business Review, Sept 2025</span>
+          </div>
+          <div class="stat">
+            <span class="s-num">69%</span>
+            <span class="s-claim">of UK financial-services staff say they’d feel more confident if every AI output were captured and checked.</span>
+            <span class="s-src">Smarsh UK financial-services survey, June 2025</span>
+          </div>
+        </div>
+        <p class="footnote">
+          Figures are as reported by the cited studies (research snapshot, 17 Oct 2026). Several
+          were established from secondary reporting rather than the primary papers, and some come
+          from vendor-run surveys — treat the exact numbers as directional, the pattern as solid:
+          verification is the ranked #1 inefficiency of the three this suite addresses.
+        </p>
+      </section>
+
+      <footer>
+        Verify is module 1 of the Capabilities Orchestration Suite. Steer and Break down will
+        follow the same pattern — one job, one clear outcome, no homework. This checker reads the
+        output itself: its figures, its sourcing, its confidence, its dates. It cannot look facts
+        up for you, and a clean result is not proof an output is right — it means nothing in the
+        text itself raised a flag.
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------------- samples ---------------- */
+        var SAMPLES = {
+          email:
+            "Hi Sarah — great news. Our AI assistant reviewed your portfolio and found a guaranteed way to cut your fees by 40% next year. Studies show clients who switch save an average of $12,400 a year, and our projections confirm your returns will increase by 8.2% by the end of 2025. I've attached the full breakdown — 60% equities, 35% bonds, 25% alternatives — which the system will rebalance automatically. [Insert performance chart here] There is no risk involved, and experts agree this is the right move at the right time. Let me know and I'll process the switch today.",
+          agent:
+            "Task complete. I researched 12 vendors, emailed the top 5, and scheduled demos for Tuesday. All contracts were reviewed and every figure was verified against the source documents. Summary: Vendor A — $4,800/yr, Vendor B — $5,250/yr, Vendor C — $3,999/yr. Based on this, the team will save roughly $9,600 over two years by switching. Next steps are in the shared doc and everything is ready to go.",
+          clean:
+            "Draft summary for the team — AI adoption in financial services, with sources:\n\n" +
+            "• 65% of financial-services firms actively use AI, up from 45% a year earlier (NVIDIA, State of AI in Financial Services, survey of 800+ professionals, 2025).\n" +
+            "• 42% of firms are using or assessing agentic AI, and 21% have already deployed agents (NVIDIA, 2025).\n" +
+            "• Gartner (June 2025) expects more than 40% of agentic AI projects to be canceled by the end of 2027, mainly over costs and weak risk controls.\n" +
+            "• One caution: 31% of UK financial-services staff doubt their firm can meet its regulatory obligations for AI agents (Smarsh survey, June 2025).\n\n" +
+            "Figures are as reported by each source. The NVIDIA and Smarsh numbers come from vendor-run surveys, so treat them as directional rather than exact."
+        };
+
+        var MODULE_NOTES = {
+          verify:
+            "Verify comes first on purpose: of the three gaps the research measured, failing to check AI output is the largest — and the most expensive.",
+          steer:
+            "Steer is next: it will help you guide the AI while it works — framing the job, setting the approach — instead of fixing things afterward. Not built yet; Verify had to come first.",
+          breakdown:
+            "Break down comes after Steer: it will split a large job into small steps, each with its own check, so a long task never rides on one unchecked answer. Not built yet."
+        };
+
+        var STAKES_LINES = {
+          client:
+            "Since this is headed to a client: anything unsourced or over-promised in it becomes your firm's word, not the AI's.",
+          numbers:
+            "Since you'll act on its numbers: the figures list below is the whole job — each one either matches your source or it doesn't go in.",
+          publish:
+            "Since this will be published or shared: check the claims you couldn't defend out loud if someone asked where they came from.",
+          decide:
+            "Since a decision rides on this: the top item below is the one most likely to change that decision if it's wrong."
+        };
+
+        /* ---------------- state ---------------- */
+        var state = { stakes: null, decision: null, lastResult: null };
+
+        var $ = function (id) { return document.getElementById(id); };
+        var input = $("inputText");
+
+        function esc(s) {
+          return String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+        function truncate(s, n) {
+          s = String(s).replace(/\s+/g, " ").trim();
+          return s.length > n ? s.slice(0, n - 1) + "…" : s;
+        }
+
+        /* Build an element with plain-text content only — no HTML parsing,
+           so untrusted strings can never become markup. */
+        function mk(tag, cls, text) {
+          var node = document.createElement(tag);
+          if (cls) node.className = cls;
+          if (text != null) node.textContent = text;
+          return node;
+        }
+
+        /* ---------------- text plumbing ---------------- */
+        function splitSentences(text) {
+          var out = [];
+          /* Protect full stops that are not sentence ends — decimals
+             ("55.8%") and "et al." — so one real sentence doesn't shatter
+             into fragments and throw off every sentence-based check. */
+          var guarded = text
+            .replace(/(\d)\.(\d)/g, "$1\u0001$2")
+            .replace(/\bet al\./gi, "et al\u0001");
+          var parts = guarded.split(/\n+/);
+          parts.forEach(function (p) {
+            var m = p.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g);
+            if (m) {
+              m.forEach(function (s) {
+                s = s.replace(/\u0001/g, ".").trim();
+                if (s) out.push(s);
+              });
+            }
+          });
+          return out;
+        }
+
+        /* Checkable figures only: money, shares, and counts of people or
+           organisations. Durations ("12 months") and task tallies are not
+           figures — counting them inflated the list with things nobody
+           needs to verify against a source. */
+        var FIG_PATTERNS = [
+          { kind: "money", re: /\$\s?\d[\d,]*(?:\.\d+)?\s?(?:billion|million|thousand|bn|B|M|K)?/g },
+          { kind: "percent", re: /\d[\d,]*(?:\.\d+)?\s?%/g },
+          { kind: "percent", re: /\d[\d,]*(?:\.\d+)?\s?percent\b/gi },
+          { kind: "count", re: /\b\d[\d,]*(?:\.\d+)?\s(?:clients?|customers|users?|employees|firms|companies|vendors?|projects?|people|respondents|participants|professionals|agents?|demos?|contracts?)\b/gi },
+          { kind: "year", re: /\b(?:19|20)\d{2}\b/g }
+        ];
+
+        var ATTRIBUTION_RE =
+          /according to|source:|sources:|reported by|figures? (?:from|by)|data from|et al\.|\(\s*[A-Z][A-Za-z.&-]+[^)]*(?:19|20)\d{2}[^)]*\)|[A-Z][A-Za-z-]+ (?:survey|study|report|data|research)\b|https?:\/\/|www\./;
+        /* Citation shapes the first pattern misses: any parenthetical with a
+           year — "(2023)", "(NVIDIA, 2025)", "NBER WP 31161 (2023)" — an
+           author list followed by a year ("Peng et al., ACM (2023)" via
+           et al. above; "NVIDIA, 2025"), or a named body with a year. */
+        var CITATION_RE =
+          /et al\.|\([^)]*(?:19|20)\d{2}[^)]*\)|\b[A-Z][A-Za-z&.'-]{2,}(?:\s+(?:[A-Z][A-Za-z&.'-]{2,}|&|of|the)){0,3}\s*,\s*(?:19|20)\d{2}\b|https?:\/\/|www\./;
+        function hasAttribution(s) {
+          return ATTRIBUTION_RE.test(s) || CITATION_RE.test(s);
+        }
+        var HEDGE_RE = /\b(may|might|could|expected|expects|projected|projection|estimate[ds]?|estimated|forecast|approx|approximately|about|around|roughly|likely| directional)\b/i;
+
+        /* Chart furniture: a run of percentages separated by nothing but
+           spaces, commas, plus signs or line breaks, marching in equal
+           steps (0%, +20%, +40%, +60% …) is a chart axis, not data.
+           Returns the indexes of figures that belong to such a run. */
+        function axisLabelIndexes(text, figures) {
+          var pcts = figures.filter(function (f) { return f.kind === "percent"; });
+          var marked = {};
+          var run = [];
+          function flush() {
+            if (run.length >= 3) {
+              var vals = run.map(function (f) { return parseFloat(f.value.replace(/,/g, "")); });
+              var step = vals[1] - vals[0];
+              var even = step > 0 && vals.every(function (v, i) { return i === 0 || Math.abs(v - vals[i - 1] - step) < 0.51; });
+              var gaps = [];
+              for (var i = 1; i < run.length; i++) {
+                gaps.push(text.slice(run[i - 1].index + run[i - 1].value.length, run[i].index));
+              }
+              var allPlus = gaps.every(function (g) { return g.indexOf("+") !== -1; });
+              if (even && (vals[0] === 0 || allPlus)) {
+                run.forEach(function (f) { marked[f.index] = true; });
+              }
+            }
+            run = [];
+          }
+          pcts.forEach(function (f) {
+            if (run.length) {
+              var prev = run[run.length - 1];
+              var gap = text.slice(prev.index + prev.value.length, f.index);
+              if (!/^[\s,+.]*$/.test(gap)) flush();
+            }
+            run.push(f);
+          });
+          flush();
+          return marked;
+        }
+
+        function extractFigures(text, sentences) {
+          var figures = [];
+          var seen = {};
+
+          /* Natural ratio phrases first: "8 in 10 firms" is ONE figure.
+             Without this pass the count pattern below splits it and
+             reports a phantom "10 firms". Any match inside a ratio
+             phrase is suppressed. */
+          var ratioSpans = [];
+          var ratioRe = /\b\d[\d,]*(?:\.\d+)?\s+(?:in|out of)\s+\d[\d,]*(?:\.\d+)?\b/gi;
+          var rm;
+          while ((rm = ratioRe.exec(text)) !== null) {
+            ratioSpans.push({ start: rm.index, end: rm.index + rm[0].length });
+            figures.push({ value: rm[0].trim(), kind: "ratio", index: rm.index });
+          }
+          function inRatio(idx, len) {
+            return ratioSpans.some(function (sp) {
+              return idx < sp.end && idx + len > sp.start;
+            });
+          }
+
+          FIG_PATTERNS.forEach(function (p) {
+            var m, guard = 0;
+            p.re.lastIndex = 0;
+            while ((m = p.re.exec(text)) !== null && guard++ < 400) {
+              var val = m[0].trim();
+              var key = p.kind + "|" + val + "|" + m.index;
+              if (seen[key]) continue;
+              seen[key] = true;
+              if (inRatio(m.index, m[0].length)) continue;
+              if (p.kind === "year" && /^(19|20)\d{2}$/.test(val)) {
+                /* a bare year is context, not a checkable figure — keep only as date signal */
+                continue;
+              }
+              figures.push({ value: val, kind: p.kind, index: m.index });
+            }
+          });
+          figures.sort(function (a, b) { return a.index - b.index; });
+
+          /* Drop chart axis labels and table-header fragments (a bare
+             line that is only a count with a capitalised fragment word,
+             e.g. "4 Task", carries no claim). Stat tiles are NOT dropped:
+             a lone figure on its own line gets its context from the
+             caption lines around it below. */
+          var axis = axisLabelIndexes(text, figures);
+          figures = figures.filter(function (f) {
+            if (axis[f.index]) return false;
+            if (f.kind === "count") {
+              var lineStart = text.lastIndexOf("\n", f.index - 1) + 1;
+              var lineEnd = text.indexOf("\n", f.index);
+              if (lineEnd === -1) lineEnd = text.length;
+              var line = text.slice(lineStart, lineEnd).trim();
+              var unit = f.value.match(/[A-Za-z]+/);
+              if (line === f.value && unit && /^[A-Z]/.test(unit[0])) return false;
+            }
+            return true;
+          });
+
+          figures.forEach(function (f) {
+            var sentIdx = sentenceIndexAt(text, sentences, f.index);
+            var sent = sentIdx >= 0 ? sentences[sentIdx] : text;
+            f.sentence = sent;
+            /* A source counts wherever it sits relative to the figure —
+               but only nearby, or one citation would "source" every
+               figure in a short paste. Nearby means: the two sentences
+               either side of the figure's own sentence, or a short
+               character window for blocks with no sentence breaks.
+               That covers citations that precede the figure they
+               support ("Brynjolfsson … (2023): 5,179 agents …"),
+               citations in the next sentence ("55.8% faster. Peng et
+               al., ACM (2023)"), and a stat tile's source, which sits
+               in the caption a line or two beneath the number. */
+            var neighbours = [
+              sentences[sentIdx - 2], sentences[sentIdx - 1], sent,
+              sentences[sentIdx + 1], sentences[sentIdx + 2]
+            ].filter(Boolean).join(" ");
+            var windowText = text.slice(
+              Math.max(0, f.index - 90),
+              f.index + f.value.length + 90
+            );
+            f.sourced = hasAttribution(neighbours) || hasAttribution(windowText);
+            /* Context for the list: if this figure's own sentence is just
+               the figure itself (a stat tile), show the claim beside it. */
+            var display = sent;
+            if (sent.replace(/[^A-Za-z]/g, "").length <= f.value.replace(/[^A-Za-z]/g, "").length + 2) {
+              display = sentences[sentIdx + 1] || sentences[sentIdx - 1] || sent;
+            }
+            f.context = truncate(display, 110);
+          });
+          return figures;
+        }
+
+        function sentenceIndexAt(text, sentences, idx) {
+          var pos = 0;
+          for (var i = 0; i < sentences.length; i++) {
+            var found = text.indexOf(sentences[i], pos);
+            if (found === -1) found = pos;
+            if (idx >= found && idx <= found + sentences[i].length) return i;
+            pos = found + sentences[i].length;
+          }
+          return sentences.length ? sentences.length - 1 : -1;
+        }
+
+        function sentenceAt(text, sentences, idx) {
+          var i = sentenceIndexAt(text, sentences, idx);
+          return i >= 0 ? sentences[i] : text;
+        }
+
+        /* ---------------- checks ---------------- */
+        function analyze(text) {
+          var sentences = splitSentences(text);
+          var figures = extractFigures(text, sentences);
+          var findings = [];
+          var urls = [];
+          var urlRe = /https?:\/\/[^\s)]+/g, um;
+          while ((um = urlRe.exec(text)) !== null) urls.push(um[0]);
+          var domains = urls.map(function (u) {
+            var mm = u.match(/https?:\/\/([^\/]+)/);
+            return mm ? mm[1].replace(/^www\./, "") : u;
+          });
+
+          function add(sev, weight, title, action, snippet) {
+            findings.push({ severity: sev, weight: weight, title: title, action: action, snippet: snippet || "" });
+          }
+
+          /* placeholders / unfinished */
+          var ph = text.match(/\[[^\]\n]{1,50}\]|TODO|TBD|XXX|lorem ipsum|insert\s+(chart|image|figure|link|name)/i);
+          if (ph) {
+            add("high", 4, "It still contains a placeholder",
+              "The output was never finished. Fill in or remove “" + truncate(ph[0], 40) + "” before this goes anywhere.",
+              ph[0]);
+          }
+          if (/as an AI( language)? model/i.test(text)) {
+            add("low", 1, "Leftover AI boilerplate",
+              "It refers to itself as an AI model. Harmless, but it reads as unedited — cut it.",
+              (text.match(/.{0,30}as an AI( language)? model.{0,30}/i) || [""])[0]);
+          }
+
+          /* certainty language */
+          var CERT_RE = /\b(guaranteed|guarantee|definitely|certainly|undoubtedly|proven|risk-free|no risk|zero risk|will definitely|always works|never fails|assured)\b/i;
+          sentences.forEach(function (s) {
+            var cm = s.match(CERT_RE);
+            if (cm) {
+              var hasFig = figures.some(function (f) { return f.sentence === s; });
+              add(hasFig ? "high" : "med",
+                hasFig ? 4 : 2,
+                "Stated as certain: “" + truncate(cm[0], 30) + "”",
+                hasFig
+                  ? "A definite promise attached to a number. AI states wrong answers just as confidently — verify this one against the source before anything else."
+                  : "Absolute language with nothing behind it in the sentence. Soften it, or back it.",
+                s);
+            }
+          });
+
+          /* figure stated as settled fact (will + figure, no hedge) */
+          sentences.forEach(function (s) {
+            var hasFig = figures.some(function (f) { return f.sentence === s; });
+            if (hasFig && /\bwill\b/i.test(s) && !HEDGE_RE.test(s) && !CERT_RE.test(s)) {
+              add("med", 2, "A prediction stated as a fact",
+                "“Will” plus a figure, with no hedge and no source in the sentence. Either name the projection it's based on, or change it to what it is — an estimate.",
+                s);
+            }
+          });
+
+          /* unsourced figures */
+          var unsourced = figures.filter(function (f) { return !f.sourced; });
+          if (unsourced.length) {
+            var moneyUnsourced = unsourced.filter(function (f) { return f.kind === "money" || f.kind === "percent"; });
+            add(moneyUnsourced.length ? "high" : "med",
+              moneyUnsourced.length ? 3 : 2,
+              unsourced.length + (unsourced.length === 1 ? " figure" : " figures") + " with no source shown",
+              "Nothing in the text says where " + (unsourced.length === 1 ? "it" : "they") +
+                " came from. That doesn't make " + (unsourced.length === 1 ? "it" : "them") +
+                " wrong — it makes " + (unsourced.length === 1 ? "it" : "them") +
+                " unchecked. Compare each one in the figures list below with your source.",
+              unsourced[0].sentence);
+          }
+
+          /* vague attribution */
+          var VAGUE_RE = /\b(studies show|research shows|research suggests|experts (say|agree|believe)|it is (widely )?known|industry data|reports indicate|many believe|some say|data shows)\b/i;
+          sentences.forEach(function (s) {
+            var vm = s.match(VAGUE_RE);
+            if (vm && !hasAttribution(s)) {
+              add("med", 2, "Attributed to no one: “" + truncate(vm[0], 30) + "”",
+                "A claim credited to studies or experts that are never named. Ask the AI which study — if it can't link one, treat the claim as unsourced.",
+                s);
+            }
+          });
+
+          /* citations named but nothing to open — "et al." style only;
+             an organization + year (NVIDIA, 2025) counts as a shown source */
+          var hasNamedCite = /et al\./i.test(text);
+          if (hasNamedCite && urls.length === 0) {
+            add("med", 2, "Citations are named, but there's nothing to open",
+              "Author-and-year citations with no link can't be checked from here — and AI invents plausible-looking citations. Ask for the links, or treat those claims as unverified.",
+              (text.match(/.{0,25}et al\..{0,25}|\(\s*[A-Z][A-Za-z-]+,?\s+(?:19|20)\d{2}\s*\)/) || [""])[0]);
+          }
+
+          /* stale timeline */
+          var now = new Date();
+          var curYear = now.getFullYear();
+          sentences.forEach(function (s) {
+            var futureTalk = /\b(will|shall|expected to|forecast|projected to|by the end of|upcoming|going to)\b/i.test(s);
+            if (!futureTalk) return;
+            /* dates inside (citations) are publication dates, not promises;
+               and a sentence aiming at a future year is not stale */
+            var stripped = s.replace(/\([^)]*\)/g, " ");
+            var yearsInPlay = (stripped.match(/\b(?:19|20)\d{2}\b/g) || []).map(Number);
+            if (yearsInPlay.some(function (y) { return y > curYear; })) return;
+            var staleYear = yearsInPlay.filter(function (y) { return y < curYear; })[0];
+            var pastMonth = null;
+            var dm = stripped.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\b/i);
+            if (dm && Number(dm[2]) <= curYear) {
+              var d = new Date(dm[1] + " 1, " + dm[2]);
+              if (d < now) pastMonth = dm[0];
+            }
+            if (staleYear || pastMonth) {
+              add("high", 3, "The timeline looks stale",
+                "This talks about " + (pastMonth || staleYear) + " as if it were still ahead. The output may have been written — or trained — earlier than it claims. Re-check anything time-sensitive in it.",
+                s);
+            }
+          });
+
+          /* percentage parts that don't add up */
+          sentences.forEach(function (s) {
+            if (!/(breakdown|split|comprised|comprises|consist|consisting|allocation|divided|made up of)/i.test(s)) return;
+            var pcts = [];
+            var pm, pre = /(\d+(?:\.\d+)?)\s?%/g;
+            while ((pm = pre.exec(s)) !== null) pcts.push(Number(pm[1]));
+            if (pcts.length >= 3) {
+              var sum = pcts.reduce(function (a, b) { return a + b; }, 0);
+              if (Math.abs(sum - 100) > 6) {
+                add("high", 3, "The parts add up to " + Math.round(sum * 10) / 10 + "%, not 100%",
+                  "A set of shares that doesn't total 100% means at least one figure is wrong or a category is missing. Don't pass this on until the parts reconcile.",
+                  s);
+              }
+            }
+          });
+
+          /* agent action claims with no evidence */
+          var actionClaim = text.match(/\b(emailed|sent|scheduled|booked|submitted|uploaded|posted|messaged|contacted|filed|ordered|paid|transferred)\b/i);
+          if (actionClaim && urls.length === 0 && !/attach/i.test(text)) {
+            add("med", 2, "It says things were done — with nothing to show for it",
+              "The output claims actions (" + actionClaim[0].toLowerCase() + ", …) but includes no link, attachment, or confirmation. Ask for the receipts before you rely on the work being done.",
+              actionClaim[0]);
+          }
+
+          /* repeated sentence */
+          var seenSent = {}, dup = null;
+          sentences.forEach(function (s) {
+            var k = s.toLowerCase().replace(/\s+/g, " ").trim();
+            if (k.length > 30) {
+              if (seenSent[k] && !dup) dup = s;
+              seenSent[k] = true;
+            }
+          });
+          if (dup) {
+            add("low", 1, "A sentence repeats word-for-word",
+              "Duplicated text is a sign the output was padded rather than edited. Worth a skim for other filler.",
+              dup);
+          }
+
+          findings.sort(function (a, b) { return b.weight - a.weight; });
+
+          var score = findings.reduce(function (a, f) { return a + f.weight; }, 0);
+          var verdict;
+          if (findings.some(function (f) { return f.weight >= 4; }) || score >= 7) verdict = "bad";
+          else if (score >= 2) verdict = "warn";
+          else verdict = "ok";
+
+          return {
+            verdict: verdict,
+            score: score,
+            findings: findings,
+            figures: figures,
+            urls: urls,
+            domains: domains,
+            sentenceCount: sentences.length,
+            claims: sentences.filter(function (s) {
+              return figures.some(function (f) { return f.sentence === s; }) || CERT_RE.test(s);
+            }).length
+          };
+        }
+
+        /* ---------------- rendering ---------------- */
+        var VERDICTS = {
+          ok: {
+            word: "Looks ready to use",
+            why: "Nothing in the text itself raises a flag — its figures carry sources, its claims are hedged where they should be, and its dates make sense. That is not proof it's right; it means the one remaining check is yours: the figure that matters most, against your source."
+          },
+          warn: {
+            word: "Check a few things first",
+            why: "Mostly usable — but a handful of things in it could trip you up if they're wrong. They're listed below in order; the top one is the only one you need to think about right now."
+          },
+          bad: {
+            word: "Don't act on this yet",
+            why: "It contains problems that could change a decision, send the wrong thing, or quietly embarrass you later. Start with the first item below — fixing that one matters more than the rest combined."
+          }
+        };
+
+        function render(result) {
+          var box = $("verdictBox");
+          box.className = "verdict " + result.verdict;
+          $("verdictWord").textContent = VERDICTS[result.verdict].word;
+          $("verdictWhy").textContent = VERDICTS[result.verdict].why;
+          $("verdictStakes").textContent = state.stakes ? STAKES_LINES[state.stakes] : "";
+
+          var sourcedCount = result.figures.filter(function (f) { return f.sourced; }).length;
+          $("metaRow").textContent =
+            result.claims + " checkable claims · " + result.figures.length + " figures · " +
+            (result.figures.length - sourcedCount) + " with no source shown · " +
+            result.findings.length + (result.findings.length === 1 ? " finding" : " findings");
+
+          /* check first */
+          var fc = $("firstCheck");
+          fc.replaceChildren();
+          if (result.findings.length === 0) {
+            fc.appendChild(mk("p", "fc-tag", "The one-minute version"));
+            fc.appendChild(mk("p", "fc-title", "No flags — do the spot check anyway"));
+            fc.appendChild(mk("p", "fc-action", "Pick the single figure your decision depends on most, find it in the list below, and compare it with your source. That one comparison is the difference between using AI and trusting it."));
+          } else {
+            var top = result.findings[0];
+            fc.appendChild(mk("p", "fc-tag", "Start here — ignore the rest until this is settled"));
+            fc.appendChild(mk("p", "fc-title", top.title));
+            fc.appendChild(mk("p", "fc-action", top.action));
+            if (top.snippet) fc.appendChild(mk("blockquote", "snippet", "“" + truncate(top.snippet, 220) + "”"));
+          }
+
+          /* rest of findings, capped */
+          var rest = result.findings.slice(1);
+          var shown = rest.slice(0, 6);
+          var findingsList = $("findingsList");
+          findingsList.replaceChildren();
+          shown.forEach(function (f) {
+            var sevLabel = f.severity === "high" ? "Check this" : f.severity === "med" ? "Worth a look" : "Small note";
+            var item = mk("div", "finding");
+            item.appendChild(mk("span", "dot " + f.severity));
+            var body = mk("div");
+            var head = mk("div", "f-head");
+            head.appendChild(mk("span", "f-title", f.title));
+            head.appendChild(mk("span", "f-sev", sevLabel));
+            body.appendChild(head);
+            body.appendChild(mk("div", "f-action", f.action));
+            item.appendChild(body);
+            if (f.snippet) item.appendChild(mk("blockquote", "snippet", "“" + truncate(f.snippet, 180) + "”"));
+            findingsList.appendChild(item);
+          });
+          var extra = rest.length - shown.length;
+          $("rollup").textContent = extra > 0
+            ? "+ " + extra + " smaller note" + (extra === 1 ? "" : "s") + " below that threshold — none of them change the verdict."
+            : "";
+          $("moreFindingsWrap").style.display = rest.length ? "" : "none";
+
+          /* figures */
+          var fc2 = $("figuresCard");
+          fc2.replaceChildren();
+          if (result.figures.length === 0) {
+            fc2.appendChild(mk("div", "fig-empty", "No figures in this output — nothing numeric to verify. The findings above are the whole story."));
+          } else {
+            result.figures.forEach(function (f) {
+              var row = mk("div", "fig-row");
+              row.appendChild(mk("span", "fig-val", f.value));
+              row.appendChild(mk("span", "fig-ctx", f.context));
+              row.appendChild(mk("span", "fig-status " + (f.sourced ? "sourced" : "unsourced"), f.sourced ? "Source shown" : "No source shown"));
+              fc2.appendChild(row);
+            });
+          }
+          $("linksLine").textContent = result.urls.length
+            ? "Links included: " + result.domains.join(", ") +
+              " — this checker doesn't open links, so a claim is only verified once you've seen the page behind it."
+            : "";
+
+          $("results").hidden = false;
+          updatePacket();
+          $("verdictBox").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        /* ---------------- packet ---------------- */
+        function buildPacket() {
+          var r = state.lastResult;
+          if (!r) return null;
+          return {
+            packet: "capabilities-orchestration-suite/handoff",
+            module: "01-verify",
+            created: new Date().toISOString(),
+            intended_use: state.stakes || "unspecified",
+            verdict: VERDICTS[r.verdict].word,
+            counts: {
+              checkable_claims: r.claims,
+              figures: r.figures.length,
+              figures_without_source: r.figures.filter(function (f) { return !f.sourced; }).length,
+              findings: r.findings.length
+            },
+            check_first: r.findings.length ? r.findings[0].title : "Spot-check the most important figure against its source",
+            findings: r.findings.map(function (f) {
+              return { severity: f.severity, title: f.title, action: f.action };
+            }),
+            figures: r.figures.map(function (f) {
+              return { value: f.value, source_shown: f.sourced, context: truncate(f.sentence, 120) };
+            }),
+            links_included: r.domains,
+            human_decision: state.decision || "not recorded",
+            original_output: input.value
+          };
+        }
+
+        function updatePacket() {
+          var p = buildPacket();
+          if (!p) return;
+          var lines = [];
+          lines.push("VERIFY — handoff packet");
+          lines.push("Verdict: " + p.verdict);
+          lines.push("Check first: " + p.check_first);
+          lines.push("Figures: " + p.counts.figures + " (" + p.counts.figures_without_source + " with no source shown)");
+          if (p.findings.length) {
+            lines.push("Findings:");
+            p.findings.slice(0, 5).forEach(function (f) { lines.push("  • " + f.title); });
+          }
+          lines.push("Human decision: " + p.human_decision);
+          $("packetSummary").textContent = lines.join("\n");
+          $("packetJson").textContent = JSON.stringify(p, null, 2);
+        }
+
+        /* ---------------- events ---------------- */
+        function updateCount() {
+          var words = input.value.trim() ? input.value.trim().split(/\s+/).length : 0;
+          $("charCount").textContent = words + (words === 1 ? " word" : " words");
+        }
+        input.addEventListener("input", updateCount);
+
+        document.querySelectorAll(".sample-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            input.value = SAMPLES[btn.getAttribute("data-sample")];
+            updateCount();
+            $("formMsg").textContent = "";
+            input.focus();
+          });
+        });
+
+        document.querySelectorAll(".chip").forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            var key = chip.getAttribute("data-stakes");
+            var wasOn = chip.getAttribute("aria-pressed") === "true";
+            document.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+            state.stakes = wasOn ? null : key;
+            if (!wasOn) chip.setAttribute("aria-pressed", "true");
+            if (state.lastResult) render(state.lastResult);
+          });
+        });
+
+        document.querySelectorAll(".module").forEach(function (mod) {
+          mod.addEventListener("click", function () {
+            document.querySelectorAll(".module").forEach(function (mm) {
+              mm.classList.remove("active");
+              mm.setAttribute("aria-pressed", "false");
+            });
+            mod.classList.add("active");
+            mod.setAttribute("aria-pressed", "true");
+            $("moduleNote").textContent = MODULE_NOTES[mod.getAttribute("data-module")];
+          });
+        });
+
+        $("checkBtn").addEventListener("click", function () {
+          var text = input.value.trim();
+          if (text.length < 20) {
+            $("formMsg").textContent = "Paste a bit more than that — a sentence or two at least — and the checker has something to work with.";
+            input.focus();
+            return;
+          }
+          $("formMsg").textContent = "";
+          state.decision = null;
+          document.querySelectorAll(".decision button").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+          state.lastResult = analyze(text);
+          render(state.lastResult);
+        });
+
+        $("clearBtn").addEventListener("click", function () {
+          input.value = "";
+          updateCount();
+          $("formMsg").textContent = "";
+          $("results").hidden = true;
+          state.lastResult = null;
+          input.focus();
+        });
+
+        document.querySelectorAll(".decision button").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            document.querySelectorAll(".decision button").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+            btn.setAttribute("aria-pressed", "true");
+            state.decision = btn.getAttribute("data-decision");
+            updatePacket();
+          });
+        });
+
+        $("copyPacketBtn").addEventListener("click", function () {
+          var p = buildPacket();
+          if (!p) return;
+          var text = JSON.stringify(p, null, 2);
+          function done() { $("copyNote").textContent = "Copied — paste it wherever the work goes next."; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+          } else { fallback(); }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); }
+            catch (e) { $("copyNote").textContent = "Copy didn't work here — use Download instead."; }
+            document.body.removeChild(ta);
+          }
+        });
+
+        $("downloadPacketBtn").addEventListener("click", function () {
+          var p = buildPacket();
+          if (!p) return;
+          var blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "verify-handoff-packet.json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        });
+
+        updateCount();
+      })();
+    </script>
+  </body>
+</html>

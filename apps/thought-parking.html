@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="data:," />
+  <title>Thought Parking</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ecefeb;
+      --surface: #f8faf7;
+      --surface-2: #e3e8e2;
+      --ink: #17201d;
+      --muted: #53615c;
+      --faint: #71807a;
+      --line: #cbd3cd;
+      --accent: #cb4d2c;
+      --accent-strong: #9e351b;
+      --accent-soft: #f4d9cf;
+      --green: #24755c;
+      --green-soft: #d9e9e2;
+      --shadow: 0 18px 50px rgba(35, 50, 44, .09);
+      --button-ink: #fffaf6;
+      --focus: #175bc2;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111614;
+        --surface: #1b221f;
+        --surface-2: #252e2a;
+        --ink: #edf3ef;
+        --muted: #b7c2bd;
+        --faint: #8d9b95;
+        --line: #3a4641;
+        --accent: #f27450;
+        --accent-strong: #ff9878;
+        --accent-soft: #48281f;
+        --green: #72c7a8;
+        --green-soft: #1d3b31;
+        --shadow: 0 18px 60px rgba(0, 0, 0, .25);
+        --button-ink: #1d120f;
+        --focus: #9cc2ff;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, textarea, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, textarea:focus-visible, input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .page {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 68px) clamp(16px, 4vw, 48px) 48px;
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr);
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 28px;
+    }
+    h1, h2, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 10px;
+      max-width: 720px;
+      font-family: "Iowan Old Style", Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 5.2vw, 4.6rem);
+      line-height: .98;
+      letter-spacing: -.035em;
+      font-weight: 600;
+    }
+    .lede {
+      max-width: 640px;
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: clamp(1.04rem, 1.9vw, 1.25rem);
+      line-height: 1.52;
+    }
+    .mini-guide {
+      border-top: 1px solid var(--line);
+      padding-top: 13px;
+      color: var(--muted);
+      font-size: .91rem;
+      line-height: 1.55;
+    }
+    .mini-guide strong { color: var(--ink); font-weight: 600; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.22fr) minmax(330px, .78fr);
+      min-height: 570px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: 28px 10px 28px 10px;
+      overflow: hidden;
+    }
+
+    .capture {
+      padding: clamp(22px, 4vw, 46px);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .capture-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 500;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--faint);
+      box-shadow: 0 0 0 4px var(--surface-2);
+    }
+    .status.live { color: var(--green); }
+    .status.live .status-dot {
+      background: var(--green);
+      animation: pulse 1.7s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      50% { box-shadow: 0 0 0 8px transparent; }
+    }
+    .text-button {
+      border: 0;
+      padding: 7px 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: var(--line);
+      text-underline-offset: 4px;
+    }
+    .text-button:hover { color: var(--ink); }
+
+    .prompt {
+      margin: auto 0 18px;
+      min-height: 182px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .prompt-copy {
+      max-width: 520px;
+      color: var(--faint);
+      font-family: "Iowan Old Style", Georgia, "Times New Roman", serif;
+      font-size: clamp(1.55rem, 3.5vw, 2.35rem);
+      line-height: 1.18;
+    }
+    .prompt-copy.has-text { color: var(--ink); }
+    .interim { color: var(--faint); }
+
+    .capture-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .listen-btn, .park-btn, .manual-save, .resume-btn {
+      border: 0;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background .16s ease, color .16s ease, transform .08s ease;
+    }
+    .listen-btn:active, .park-btn:active, .manual-save:active, .resume-btn:active { transform: translateY(1px); }
+    .listen-btn {
+      min-height: 58px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--ink);
+      padding: 0 20px;
+    }
+    .listen-btn:hover { border-color: var(--muted); }
+    .park-btn {
+      min-width: 150px;
+      min-height: 58px;
+      border-radius: 12px 3px 12px 3px;
+      background: var(--accent);
+      color: var(--button-ink);
+      padding: 0 24px;
+      letter-spacing: .01em;
+    }
+    .park-btn:hover { background: var(--accent-strong); }
+    .park-btn:disabled { cursor: not-allowed; opacity: .42; }
+
+    .manual {
+      display: none;
+      margin-top: 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .manual.open { display: block; }
+    .manual label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: .88rem;
+      font-weight: 600;
+    }
+    .manual-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 54px;
+      max-height: 140px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 14px;
+      line-height: 1.4;
+    }
+    .manual-save {
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--surface);
+      padding: 0 18px;
+    }
+
+    .lot {
+      min-width: 0;
+      padding: clamp(22px, 3.5vw, 38px);
+      background: var(--surface-2);
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+    }
+    .lot-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    h2 {
+      margin-bottom: 0;
+      font-family: "Iowan Old Style", Georgia, "Times New Roman", serif;
+      font-size: 1.55rem;
+      letter-spacing: -.015em;
+    }
+    .count {
+      color: var(--faint);
+      font-variant-numeric: tabular-nums;
+      font-size: .85rem;
+    }
+    .empty {
+      margin: auto;
+      padding: 48px 12px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 280px;
+    }
+    .empty-mark {
+      width: 48px;
+      height: 4px;
+      background: var(--line);
+      margin: 0 auto 18px;
+      box-shadow: 0 10px 0 var(--line), 0 -10px 0 var(--line);
+    }
+    .thoughts {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .thought {
+      background: var(--surface);
+      padding: 17px;
+      border-radius: 5px 16px 5px 16px;
+      box-shadow: 0 5px 16px rgba(35, 50, 44, .06);
+    }
+    .thought-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      color: var(--faint);
+      font-size: .77rem;
+    }
+    .thought-text {
+      margin-bottom: 15px;
+      font-family: "Iowan Old Style", Georgia, "Times New Roman", serif;
+      font-size: 1.16rem;
+      line-height: 1.38;
+      overflow-wrap: anywhere;
+    }
+    .thought-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .resume-btn {
+      min-height: 38px;
+      border-radius: 8px;
+      background: var(--green-soft);
+      color: var(--green);
+      padding: 0 14px;
+    }
+    .clear-one {
+      border: 0;
+      background: transparent;
+      color: var(--faint);
+      padding: 7px;
+      cursor: pointer;
+    }
+    .clear-one:hover { color: var(--ink); }
+    .lot-footer {
+      display: none;
+      margin-top: auto;
+      padding-top: 22px;
+      gap: 18px;
+    }
+    .lot-footer.visible { display: flex; }
+    .lot-footer button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0;
+      cursor: pointer;
+      font-size: .86rem;
+      text-decoration: underline;
+      text-decoration-color: var(--line);
+      text-underline-offset: 4px;
+    }
+    .download-panel {
+      display: none;
+      margin-top: 16px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .download-panel.open { display: block; }
+    .download-panel label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: .88rem;
+      font-weight: 600;
+    }
+    .download-note {
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: .84rem;
+      line-height: 1.5;
+    }
+    .download-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+    .download-row input {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 10px 12px;
+    }
+    .download-confirm {
+      border: 0;
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--surface);
+      padding: 0 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .download-confirm:disabled { cursor: wait; opacity: .55; }
+    .download-cancel { margin-top: 6px; }
+
+    .note {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(250px, .7fr);
+      gap: 24px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: .86rem;
+      line-height: 1.55;
+    }
+    .note strong { color: var(--ink); }
+    .privacy { text-align: right; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 20px);
+      max-width: calc(100% - 32px);
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--surface);
+      padding: 11px 16px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 10;
+      font-size: .9rem;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 820px) {
+      .intro { grid-template-columns: 1fr; align-items: start; }
+      .mini-guide { max-width: 560px; }
+      .workspace { grid-template-columns: 1fr; }
+      .lot { border-left: 0; border-top: 1px solid var(--line); min-height: 320px; }
+      .prompt { min-height: 160px; }
+      .note { grid-template-columns: 1fr; }
+      .privacy { text-align: left; }
+    }
+    @media (max-width: 520px) {
+      .page { padding-top: 28px; }
+      h1 { font-size: 2.75rem; }
+      .workspace { border-radius: 20px 6px 20px 6px; }
+      .capture { padding: 22px 18px; }
+      .capture-head { margin-bottom: 14px; }
+      .capture-controls { grid-template-columns: 1fr; }
+      .park-btn { min-height: 66px; order: -1; font-size: 1.08rem; }
+      .listen-btn { min-height: 52px; }
+      .manual-row { grid-template-columns: 1fr; }
+      .manual-save { min-height: 46px; }
+      .download-row { grid-template-columns: 1fr; }
+      .download-confirm { min-height: 46px; }
+      .lot { padding: 23px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="intro" aria-labelledby="main-title">
+      <div>
+        <h1 id="main-title">Catch the sentence before it disappears.</h1>
+        <p class="lede">Keep this open during an in-person conversation. Let it follow your words, then tap <strong>Park my thought</strong> when someone interrupts.</p>
+      </div>
+      <p class="mini-guide"><strong>Fastest recovery:</strong> glance at your newest parked thought and begin with “I was saying…” No need to reconstruct the whole conversation.</p>
+    </section>
+
+    <section class="workspace" aria-label="Conversation thought catcher">
+      <div class="capture">
+        <div class="capture-head">
+          <div id="status" class="status" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">Ready when you are</span>
+          </div>
+          <button id="manualToggle" class="text-button" type="button" aria-expanded="false" aria-controls="manualEntry">Type instead</button>
+        </div>
+
+        <div class="prompt" aria-live="polite" aria-atomic="false">
+          <div id="transcript" class="prompt-copy">Your recent words will appear here.</div>
+        </div>
+
+        <div class="capture-controls">
+          <button id="listenBtn" class="listen-btn" type="button">Start listening</button>
+          <button id="parkBtn" class="park-btn" type="button" disabled>Park my thought</button>
+        </div>
+
+        <div id="manualEntry" class="manual">
+          <label for="manualText">What were you about to say?</label>
+          <div class="manual-row">
+            <textarea id="manualText" maxlength="500" placeholder="I was explaining that…"></textarea>
+            <button id="manualSave" class="manual-save" type="button">Park note</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="lot" aria-labelledby="lot-title">
+        <div class="lot-head">
+          <h2 id="lot-title">Parked thoughts</h2>
+          <span id="count" class="count">0 waiting</span>
+        </div>
+        <div id="empty" class="empty">
+          <div class="empty-mark" aria-hidden="true"></div>
+          Your place will wait here while the interruption passes.
+        </div>
+        <div id="thoughts" class="thoughts" aria-live="polite"></div>
+        <div id="lotFooter" class="lot-footer">
+          <button id="downloadBtn" type="button" aria-expanded="false" aria-controls="downloadPanel">Download session</button>
+          <button id="clearBtn" type="button">Clear all</button>
+        </div>
+        <div id="downloadPanel" class="download-panel">
+          <label for="downloadPassword">Password for this download</label>
+          <p class="download-note">The session is encrypted with this password in your browser before it downloads. You'll need the same password to open the file later — it is never stored or sent anywhere, so it can't be recovered if you forget it.</p>
+          <div class="download-row">
+            <input id="downloadPassword" type="password" autocomplete="new-password" placeholder="Choose a password" />
+            <button id="downloadConfirm" class="download-confirm" type="button">Encrypt &amp; download</button>
+          </div>
+          <button id="downloadCancel" class="text-button download-cancel" type="button">Cancel</button>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="note">
+      <p><strong>Tip:</strong> start listening before the conversation begins. The tool keeps only the recent thread, so the parked note stays short enough to scan.</p>
+      <p class="privacy">Nothing is saved by this page. Parked thoughts clear when it closes; speech recognition availability depends on your browser. Voice mode uses your browser's built-in speech recognition, which in Chrome and most browsers sends audio to the browser vendor's servers for transcription; nothing is saved by this page itself.</p>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var recognition = null;
+      var listening = false;
+      var shouldRestart = false;
+      var restartCount = 0;
+      var MAX_RESTARTS = 5;
+      var chunks = [];
+      var interimText = "";
+      var thoughts = [];
+      var toastTimer = null;
+
+      var status = document.getElementById("status");
+      var statusText = document.getElementById("statusText");
+      var transcript = document.getElementById("transcript");
+      var listenBtn = document.getElementById("listenBtn");
+      var parkBtn = document.getElementById("parkBtn");
+      var manualToggle = document.getElementById("manualToggle");
+      var manualEntry = document.getElementById("manualEntry");
+      var manualText = document.getElementById("manualText");
+      var manualSave = document.getElementById("manualSave");
+      var thoughtsEl = document.getElementById("thoughts");
+      var empty = document.getElementById("empty");
+      var count = document.getElementById("count");
+      var lotFooter = document.getElementById("lotFooter");
+      var clearBtn = document.getElementById("clearBtn");
+      var downloadBtn = document.getElementById("downloadBtn");
+      var downloadPanel = document.getElementById("downloadPanel");
+      var downloadPassword = document.getElementById("downloadPassword");
+      var downloadConfirm = document.getElementById("downloadConfirm");
+      var downloadCancel = document.getElementById("downloadCancel");
+      var toast = document.getElementById("toast");
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { toast.classList.remove("show"); }, 2200);
+      }
+
+      function setStatus(message, isLive) {
+        statusText.textContent = message;
+        status.classList.toggle("live", !!isLive);
+      }
+
+      function normalize(text) {
+        return text.replace(/\s+/g, " ").trim();
+      }
+
+      function recentThread() {
+        var cutoff = Date.now() - 45000;
+        var recent = chunks.filter(function (chunk) { return chunk.time >= cutoff; }).map(function (chunk) { return chunk.text; }).join(" ");
+        var combined = normalize(recent + " " + interimText);
+        if (!combined) {
+          combined = normalize(chunks.map(function (chunk) { return chunk.text; }).join(" "));
+        }
+        var words = combined.split(" ").filter(Boolean);
+        if (words.length > 55) words = words.slice(-55);
+        return words.join(" ");
+      }
+
+      function updateTranscript() {
+        var text = recentThread();
+        if (!text) {
+          transcript.className = "prompt-copy";
+          transcript.textContent = listening ? "Listening for your next words…" : "Your recent words will appear here.";
+          parkBtn.disabled = true;
+          return;
+        }
+        transcript.className = "prompt-copy has-text";
+        transcript.textContent = text;
+        parkBtn.disabled = false;
+      }
+
+      function renderThoughts() {
+        thoughtsEl.replaceChildren();
+        empty.hidden = thoughts.length > 0;
+        count.textContent = thoughts.length + (thoughts.length === 1 ? " waiting" : " waiting");
+        lotFooter.classList.toggle("visible", thoughts.length > 0);
+
+        thoughts.slice().reverse().forEach(function (thought) {
+          var card = document.createElement("article");
+          card.className = "thought";
+          card.dataset.id = thought.id;
+
+          var meta = document.createElement("div");
+          meta.className = "thought-meta";
+          var label = document.createElement("span");
+          label.textContent = "I was saying…";
+          var time = document.createElement("time");
+          time.dateTime = thought.iso;
+          time.textContent = thought.time;
+          meta.appendChild(label);
+          meta.appendChild(time);
+
+          var body = document.createElement("p");
+          body.className = "thought-text";
+          body.textContent = thought.text;
+
+          var actions = document.createElement("div");
+          actions.className = "thought-actions";
+          var resume = document.createElement("button");
+          resume.type = "button";
+          resume.className = "resume-btn";
+          resume.textContent = "Resume here";
+          resume.addEventListener("click", function () {
+            transcript.className = "prompt-copy has-text";
+            transcript.textContent = thought.text;
+            window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+            showToast("Your thread is back at the top.");
+          });
+          var clearOne = document.createElement("button");
+          clearOne.type = "button";
+          clearOne.className = "clear-one";
+          clearOne.textContent = "Done";
+          clearOne.setAttribute("aria-label", "Remove this parked thought");
+          clearOne.addEventListener("click", function () {
+            thoughts = thoughts.filter(function (item) { return item.id !== thought.id; });
+            renderThoughts();
+          });
+          actions.appendChild(resume);
+          actions.appendChild(clearOne);
+
+          card.appendChild(meta);
+          card.appendChild(body);
+          card.appendChild(actions);
+          thoughtsEl.appendChild(card);
+        });
+      }
+
+      function addThought(text) {
+        text = normalize(text);
+        if (!text) return;
+        var now = new Date();
+        thoughts.push({
+          id: String(now.getTime()) + String(Math.random()).slice(2, 6),
+          text: text,
+          iso: now.toISOString(),
+          time: now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+        });
+        renderThoughts();
+        showToast("Thought parked. It’ll be here when you’re ready.");
+      }
+
+      function openManual() {
+        var isOpen = !manualEntry.classList.contains("open");
+        manualEntry.classList.toggle("open", isOpen);
+        manualToggle.setAttribute("aria-expanded", String(isOpen));
+        manualToggle.textContent = isOpen ? "Hide typing" : "Type instead";
+        if (isOpen) window.setTimeout(function () { manualText.focus(); }, 40);
+      }
+
+      function stopListening(message) {
+        shouldRestart = false;
+        restartCount = 0;
+        listening = false;
+        if (recognition) {
+          try { recognition.stop(); } catch (error) {}
+        }
+        listenBtn.textContent = "Start listening";
+        setStatus(message || "Paused", false);
+        updateTranscript();
+      }
+
+      function startListening() {
+        if (!SpeechRecognition) {
+          setStatus("Voice listening isn’t supported here", false);
+          if (!manualEntry.classList.contains("open")) openManual();
+          showToast("Use the typed note on this browser.");
+          return;
+        }
+        if (listening) {
+          stopListening("Paused — your thread is still visible");
+          return;
+        }
+        if (!recognition) {
+          recognition = new SpeechRecognition();
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          recognition.lang = document.documentElement.lang || "en-US";
+
+          recognition.onstart = function () {
+            restartCount = 0;
+            listening = true;
+            listenBtn.textContent = "Pause listening";
+            setStatus("Listening — tap Park if interrupted", true);
+            updateTranscript();
+          };
+
+          recognition.onresult = function (event) {
+            interimText = "";
+            for (var i = event.resultIndex; i < event.results.length; i += 1) {
+              var phrase = event.results[i][0].transcript;
+              if (event.results[i].isFinal) {
+                chunks.push({ text: normalize(phrase), time: Date.now() });
+                if (chunks.length > 30) chunks = chunks.slice(-30);
+              } else {
+                interimText += " " + phrase;
+              }
+            }
+            updateTranscript();
+          };
+
+          recognition.onerror = function (event) {
+            if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+              shouldRestart = false;
+              listening = false;
+              listenBtn.textContent = "Start listening";
+              setStatus("Microphone access is off", false);
+              if (!manualEntry.classList.contains("open")) openManual();
+              showToast("Turn on microphone access, or type a quick note.");
+            } else if (event.error !== "no-speech" && event.error !== "aborted") {
+              setStatus("Listening paused", false);
+            }
+          };
+
+          recognition.onend = function () {
+            listening = false;
+            if (shouldRestart) {
+              if (restartCount >= MAX_RESTARTS) {
+                shouldRestart = false;
+                restartCount = 0;
+                listenBtn.textContent = "Start listening";
+                setStatus("Listening stopped — tap to start again", false);
+                return;
+              }
+              restartCount += 1;
+              window.setTimeout(function () {
+                if (!shouldRestart) return;
+                try { recognition.start(); } catch (error) {
+                  shouldRestart = false;
+                  listenBtn.textContent = "Start listening";
+                  setStatus("Tap to start again", false);
+                }
+              }, 350);
+            } else {
+              listenBtn.textContent = "Start listening";
+              status.classList.remove("live");
+            }
+          };
+        }
+        shouldRestart = true;
+        try {
+          recognition.start();
+        } catch (error) {
+          showToast("Give it a moment, then tap Start again.");
+        }
+      }
+
+      listenBtn.addEventListener("click", startListening);
+      manualToggle.addEventListener("click", openManual);
+      parkBtn.addEventListener("click", function () {
+        var text = recentThread();
+        if (!text) {
+          if (!manualEntry.classList.contains("open")) openManual();
+          return;
+        }
+        addThought(text);
+        chunks = [];
+        interimText = "";
+        updateTranscript();
+      });
+      manualSave.addEventListener("click", function () {
+        var text = manualText.value;
+        if (!normalize(text)) {
+          manualText.focus();
+          showToast("Add a few words first.");
+          return;
+        }
+        addThought(text);
+        manualText.value = "";
+      });
+      manualText.addEventListener("keydown", function (event) {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") manualSave.click();
+      });
+      clearBtn.addEventListener("click", function () {
+        thoughts = [];
+        renderThoughts();
+        showToast("Parking lot cleared.");
+      });
+      function bytesToBase64(bytes) {
+        var binary = "";
+        for (var i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+        return window.btoa(binary);
+      }
+
+      function closeDownloadPanel() {
+        downloadPanel.classList.remove("open");
+        downloadBtn.setAttribute("aria-expanded", "false");
+        downloadPassword.value = "";
+      }
+
+      downloadBtn.addEventListener("click", function () {
+        if (!thoughts.length) return;
+        var isOpen = !downloadPanel.classList.contains("open");
+        downloadPanel.classList.toggle("open", isOpen);
+        downloadBtn.setAttribute("aria-expanded", String(isOpen));
+        if (isOpen) {
+          window.setTimeout(function () { downloadPassword.focus(); }, 40);
+        } else {
+          downloadPassword.value = "";
+        }
+      });
+      downloadCancel.addEventListener("click", closeDownloadPanel);
+      downloadPassword.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") downloadConfirm.click();
+      });
+
+      downloadConfirm.addEventListener("click", function () {
+        if (!thoughts.length) return;
+        var password = downloadPassword.value;
+        if (!password) {
+          downloadPassword.focus();
+          showToast("Set a password first — the download is always encrypted.");
+          return;
+        }
+        if (!window.crypto || !window.crypto.subtle) {
+          showToast("Encryption isn't available in this browser, so nothing was downloaded.");
+          return;
+        }
+        var lines = ["Thought Parking — conversation notes", ""];
+        thoughts.forEach(function (thought, index) {
+          lines.push((index + 1) + ". " + thought.time + " — " + thought.text);
+        });
+        var plaintext = new TextEncoder().encode(lines.join("\n"));
+        var salt = window.crypto.getRandomValues(new Uint8Array(16));
+        var iv = window.crypto.getRandomValues(new Uint8Array(12));
+        var iterations = 600000;
+        downloadConfirm.disabled = true;
+
+        function fail() {
+          downloadConfirm.disabled = false;
+          showToast("Encryption failed — nothing was downloaded.");
+        }
+
+        window.crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"])
+          .then(function (baseKey) {
+            return window.crypto.subtle.deriveKey(
+              { name: "PBKDF2", salt: salt, iterations: iterations, hash: "SHA-256" },
+              baseKey,
+              { name: "AES-GCM", length: 256 },
+              false,
+              ["encrypt"]
+            );
+          })
+          .then(function (key) {
+            return window.crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, plaintext);
+          })
+          .then(function (ciphertext) {
+            var bundle = {
+              format: "thought-parking-encrypted-session",
+              version: 1,
+              kdf: "PBKDF2",
+              hash: "SHA-256",
+              iterations: iterations,
+              cipher: "AES-GCM",
+              salt: bytesToBase64(salt),
+              iv: bytesToBase64(iv),
+              data: bytesToBase64(new Uint8Array(ciphertext))
+            };
+            var blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json;charset=utf-8" });
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement("a");
+            link.href = url;
+            link.download = "thought-parking-session.encrypted.json";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            downloadConfirm.disabled = false;
+            closeDownloadPanel();
+            showToast("Encrypted session downloaded. Keep the password safe.");
+          })
+          .catch(fail);
+      });
+
+      if (!SpeechRecognition) {
+        listenBtn.textContent = "Voice unavailable — type instead";
+        setStatus("Typed notes are ready", false);
+      }
+      renderThoughts();
+    }());
+  </script>
+</body>
+</html>
