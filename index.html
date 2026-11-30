@@ -99,6 +99,20 @@ a.btn{display:inline-block;text-decoration:none}
 .result-score{font-size:20px;font-weight:800;color:var(--cyan);margin:0 0 12px}
 .result p,.result li{color:var(--muted)}
 .result h4{margin:22px 0 8px;font-size:16px}
+.snap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:26px}
+.snap-card{background:var(--panel);border:1px solid var(--line-strong);border-radius:20px;padding:24px}
+.snap-card h3{font-size:20px;margin:0 0 2px}
+.snap-kind{color:var(--cyan);font-size:12px;letter-spacing:2px;margin:0 0 10px}
+.snap-card p{color:var(--muted)}
+.snap-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.demo-slot{margin-top:14px}
+.demo-frame{width:100%;aspect-ratio:4/3;border:1px solid var(--line-strong);border-radius:12px;background:var(--panel-2)}
+.podcast-card{margin-top:22px;background:var(--panel);border:1px solid var(--line-strong);border-radius:16px;padding:20px}
+.podcast-card p{color:var(--muted);margin:6px 0 12px}
+.teaser{margin-top:26px;background:var(--panel-2);border:1px solid var(--cyan);border-radius:14px;padding:20px}
+.teaser h4{margin-top:0}
+.teaser ul{margin:0 0 14px 18px}
+.teaser li{margin:6px 0}
 .result ul{margin:0;padding-left:20px;display:grid;gap:6px}
 
 /* footer */
@@ -197,6 +211,49 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
     </div>
   </section>
 
+  <section class="section" id="brand" aria-labelledby="brand-title">
+    <div class="wrap narrow">
+      <div class="eyebrow">The brand</div>
+      <h2 id="brand-title">Why “Real Ninjas”?</h2>
+      <p class="lede">The historical shinobi were not assassins in black pajamas — they were intelligence professionals: spies, code-makers, and readers of people, trained to gather information and avoid the fight. Real Ninjas Intelligence is a Denver software studio built on the same discipline: intelligence before action, verification before trust, judgment before automation.</p>
+      <p><a href="about.html">Read the full story →</a></p>
+      <div class="podcast-card">
+        <strong>Hear the story</strong>
+        <p>“Something to Root For — The Jarred Trinkle Story” — how the studio started, told in full by its founder.</p>
+        <a class="btn secondary" href="https://www.youtube.com/watch?v=VDMjNH21z9A" target="_blank" rel="noopener">Listen to the podcast</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="eyebrow">The work</div>
+      <h2 id="work-title">Snapshots — with limited demos</h2>
+      <p class="lede">Three flagship builds. The playable demos are limited versions that load only when you ask, so this page stays fast.</p>
+      <div class="snap-grid">
+        <article class="snap-card">
+          <h3>Compact Checkout</h3>
+          <p class="snap-kind">Payments protocol</p>
+          <p>A checkout protocol that replaces bloated payment flows with compact, signed, checksummed payment-intent packets — rendered and approved on the buyer’s device before anything settles. In a live PayPal sandbox capture, it used 2.24× fewer tokens than the conventional flow.</p>
+          <p class="snap-actions"><a class="btn secondary" href="https://youtu.be/JwyQO3W24Qc" target="_blank" rel="noopener">Watch the demo</a><a class="btn secondary" href="https://github.com/realninjasintel/compact-checkout" target="_blank" rel="noopener">Public repo</a></p>
+        </article>
+        <article class="snap-card">
+          <h3>AI Output Verifier</h3>
+          <p class="snap-kind">Verification suite</p>
+          <p>AI answers sound confident whether they are right or not. The Verifier checks the claims inside AI output before you act on them — and it is built into the Real Ninjas capabilities suite.</p>
+          <div class="demo-slot" data-demo="apps/ai-output-verifier.html" data-title="AI Output Verifier — limited demo"></div>
+          <p class="snap-actions"><a href="apps/orchestration-suite.html">Open the full suite →</a></p>
+        </article>
+        <article class="snap-card">
+          <h3>Deep Blue</h3>
+          <p class="snap-kind">Game</p>
+          <p>A neon-punk fish-shooting arcade game. This playable snapshot is a limited earlier build — the current version is in active development.</p>
+          <div class="demo-slot" data-demo="apps/deep-blue.html" data-title="Deep Blue — limited demo"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="assessment" aria-labelledby="assessment-title">
     <div class="wrap narrow">
       <div class="eyebrow">Start here</div>
@@ -220,8 +277,25 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
         <h3 id="resultTitle" tabindex="-1"></h3>
         <p class="result-score" id="resultScore"></p>
         <p id="resultText"></p>
+        <h4>Your strengths</h4>
+        <ul id="strengthList"></ul>
+        <h4>Where to grow</h4>
+        <ul id="growthList"></ul>
+        <h4>How you’re inclined to use AI</h4>
+        <p id="styleText"></p>
         <h4>Your next steps</h4>
         <ul id="resultTips"></ul>
+        <div class="teaser">
+          <h4>This is the snapshot — your full breakdown goes deeper</h4>
+          <ul>
+            <li>A question-by-question read of where your habits help you — and where they quietly cost you</li>
+            <li>Your complete five-area profile, with the patterns behind your scores</li>
+            <li>A personal 30-day improvement plan built from your weakest areas</li>
+            <li>How Real Ninjas Intelligence works with you directly — coaching, answer reviews, and tools matched to your profile</li>
+          </ul>
+          <p><a class="btn primary" href="stay-in-the-wire.html">Sign up free to unlock your full breakdown</a></p>
+          <p class="note">Signing up joins the Owned Wire. Your snapshot answers never leave this page.</p>
+        </div>
         <div class="actions">
           <button class="btn primary" id="retakeButton" type="button">Retake assessment</button>
           <button class="btn secondary" id="copyResultButton" type="button">Copy my result</button>
@@ -429,7 +503,32 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
     const dims = Object.keys(dimNames);
     const best = dims.reduce((x, y) => (dimScores[y] > dimScores[x] ? y : x), dims[0]);
     const worst = dims.reduce((x, y) => (dimScores[y] < dimScores[x] ? y : x), dims[0]);
-    description += ` Strongest area: ${dimNames[best]}. Area to grow: ${dimNames[worst]}.`;
+    const dimStrengths = {
+      framing: "You define the problem before you chase the answer — goals and constraints come first.",
+      verifying: "You don’t take confident answers at face value; you check the claims your decision depends on.",
+      iterating: "You treat AI as a conversation, not a vending machine — you push, correct, and refine.",
+      judgment: "You keep ownership of consequential calls and set boundaries around private or high-stakes material.",
+      craft: "You ask for output in the shape you need, and you review it before it goes out the door."
+    };
+    const dimGrowth = {
+      framing: "Answers can only be as good as the brief. Vague goals in, generic answers out.",
+      verifying: "Confident, polished output is exactly where errors hide. The claim your decision rests on deserves an independent check.",
+      iterating: "First drafts are raw material. Naming the exact gap gets you further than starting over.",
+      judgment: "Speed is tempting on high-stakes or private material. Decide your boundaries before you’re in the moment.",
+      craft: "Format is part of the answer. An unspecified shape means extra cleanup — or a polished result you never really reviewed."
+    };
+    const dimStyles = {
+      framing: "The Strategist — you’re inclined to use AI as a thinking partner: mapping decisions, weighing trade-offs, and planning before you act. You get the most from AI when the question matters more than the answer.",
+      verifying: "The Auditor — you’re inclined to use AI as a research analyst under supervision: fast drafts and leads, but nothing ships until it’s checked. Your edge is trust calibration — knowing exactly how far to lean on an answer.",
+      iterating: "The Refiner — you’re inclined to use AI as a sparring partner: draft, push back, sharpen, repeat. You get the most from AI in dialogue, not in single shots.",
+      judgment: "The Guardian — you’re inclined to use AI as an advisor with clear limits: it informs, you decide. Your edge is knowing which calls stay human.",
+      craft: "The Maker — you’re inclined to use AI as a production tool: briefs in, finished work out — documents, plans, and messages in the shape you need. Your edge is turning answers into deliverables."
+    };
+    const ranked = [...dims].sort((a, b) => dimScores[b] - dimScores[a]);
+    const fillList = (id, items) => { const el = $(id); el.replaceChildren(); items.forEach(s => { const li = document.createElement("li"); li.textContent = s; el.appendChild(li); }); };
+    fillList("strengthList", ranked.slice(0, 2).map(d => `${dimNames[d]}: ${dimStrengths[d]}`));
+    fillList("growthList", ranked.slice(-2).map(d => `${dimNames[d]}: ${dimGrowth[d]}`));
+    $("styleText").textContent = dimStyles[best];
     tips = [...tips, dimTips[worst]];
     $("resultTitle").textContent = title;
     $("resultScore").textContent = `${total} / ${MAX} · ${percent}% of available points`;
@@ -492,7 +591,10 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
   // ---- result: save, email, share ----
   const KEY = "rni_result_v2";
   const resultSummary = () => [$("resultTitle").textContent, $("resultScore").textContent, $("resultText").textContent, "",
-    ...[...$("resultTips").children].map(li => "• " + li.textContent)].join("\n");
+    "Strengths:", ...[...$("strengthList").children].map(li => "• " + li.textContent), "",
+    "Where to grow:", ...[...$("growthList").children].map(li => "• " + li.textContent), "",
+    "How I’m inclined to use AI:", $("styleText").textContent, "",
+    "Next steps:", ...[...$("resultTips").children].map(li => "• " + li.textContent)].join("\n");
   function updateEmail() {
     $("emailResultButton").href = "mailto:?subject=" + encodeURIComponent("My AI competency result – Real Ninjas Intelligence") +
       "&body=" + encodeURIComponent(resultSummary());
@@ -501,7 +603,10 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
     try {
       localStorage.setItem(KEY, JSON.stringify({
         title: $("resultTitle").textContent, score: $("resultScore").textContent, text: $("resultText").textContent,
-        tips: [...$("resultTips").children].map(li => li.textContent)
+        tips: [...$("resultTips").children].map(li => li.textContent),
+        strengths: [...$("strengthList").children].map(li => li.textContent),
+        growth: [...$("growthList").children].map(li => li.textContent),
+        style: $("styleText").textContent
       }));
     } catch (_) {}
   }
@@ -512,6 +617,9 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
       $("resultTitle").textContent = d.title; $("resultScore").textContent = d.score; $("resultText").textContent = d.text;
       const list = $("resultTips"); list.replaceChildren();
       d.tips.forEach(t => { const li = document.createElement("li"); li.textContent = t; list.appendChild(li); });
+      const fillSaved = (id, arr) => { if (!arr) return; const el = $(id); el.replaceChildren(); arr.forEach(s => { const li = document.createElement("li"); li.textContent = s; el.appendChild(li); }); };
+      fillSaved("strengthList", d.strengths); fillSaved("growthList", d.growth);
+      if (d.style) $("styleText").textContent = d.style;
       quiz.hidden = true; result.hidden = false; setProgress(100); updateEmail();
     } catch (_) {}
   }
@@ -522,6 +630,23 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
 
   render();
   restoreResult();
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  document.querySelectorAll(".demo-slot").forEach(slot => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn secondary"; btn.textContent = "Load the limited demo";
+    btn.addEventListener("click", () => {
+      const frame = document.createElement("iframe");
+      frame.src = slot.getAttribute("data-demo");
+      frame.title = slot.getAttribute("data-title");
+      frame.className = "demo-frame";
+      slot.replaceChildren(frame);
+    });
+    slot.appendChild(btn);
+  });
 })();
 </script>
 </body>
