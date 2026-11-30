@@ -201,7 +201,7 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
     <div class="wrap narrow">
       <div class="eyebrow">Start here</div>
       <h2 id="assessment-title">Your AI competency snapshot</h2>
-      <p class="lede">Answer five everyday decision scenarios. There are no trick questions. Your result is a prototype reflection, not a certified score.</p>
+      <p class="lede">Answer fifteen everyday decision scenarios across five skill areas. There are no trick questions. Your result is a prototype reflection, not a certified score.</p>
 
       <div class="quiz" id="quiz">
         <div class="progress" role="progressbar" aria-label="Assessment progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div class="bar-fill" id="progressBar"></div></div>
@@ -254,40 +254,110 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
 (() => {
   "use strict";
   const questions = [
-    { text: "You’re considering a higher-paying job that would require moving your family. What’s your first move?", answers: [
+    { dim: "framing", text: "You’re considering a higher-paying job that would require moving your family. What’s your first move?", answers: [
       ["Ask AI to decide which job I should take.", 0],
       ["Give AI the context and ask it to map the factors and trade-offs.", 3],
       ["Research the job and situation independently first.", 2],
       ["Ask AI to compare likely outcomes, then verify important details.", 4],
       ["Something else.", 1]
     ]},
-    { text: "AI gives you a confident answer, but one detail seems questionable. What do you do?", answers: [
+    { dim: "verifying", text: "AI gives you a confident answer, but one detail seems questionable. What do you do?", answers: [
       ["Trust it unless I later find a reason not to.", 0],
       ["Ask AI to explain its reasoning or source.", 2],
       ["Verify the detail independently.", 4],
       ["Check another reliable source or compare independent answers.", 3],
       ["Something else.", 1]
     ]},
-    { text: "You have a complicated problem with no obvious solution. How do you start?", answers: [
-      ["Describe it and see what AI suggests.", 1],
-      ["Break the problem into smaller parts.", 3],
-      ["Ask AI which questions or missing facts matter most.", 4],
-      ["Usually, I don’t use AI for problems like this.", 1],
+    { dim: "craft", text: "You need AI’s help drafting a message to an unhappy client — a message it could easily get wrong. What do you give it first?", answers: [
+      ["Just the request: “Write an apology email.”", 1],
+      ["The background, the tone I want, and what the message must not say.", 4],
+      ["A similar message that worked before, as an example.", 3],
+      ["Nothing extra — I’ll fix whatever it drafts.", 0],
       ["Something else.", 2]
     ]},
-    { text: "Halfway through a conversation, you realize your original question wasn’t really the problem. What do you do?", answers: [
+    { dim: "iterating", text: "Halfway through a conversation, you realize your original question wasn’t really the problem. What do you do?", answers: [
       ["Start over in a new conversation.", 1],
       ["Explain what changed and rethink the goal.", 4],
       ["Keep going because I’ve already started.", 0],
       ["Ask AI to help redefine the problem before continuing.", 3],
       ["Something else.", 2]
     ]},
-    { text: "What is your main goal when using AI?", answers: [
+    { dim: "verifying", text: "AI states a date, a price, and a statistic in a single answer. What do you do?", answers: [
+      ["Use all three — it sounds precise.", 0],
+      ["Check the one my decision actually depends on against an independent source.", 4],
+      ["Ask the AI if it’s sure.", 1],
+      ["Ask a second AI the same question and go with the majority.", 2],
+      ["Something else.", 3]
+    ]},
+    { dim: "judgment", text: "A coworker suggests pasting a client’s private data into a public AI chat to get it summarized. What do you do?", answers: [
+      ["Do it — it’s the fastest way.", 0],
+      ["Refuse, and use an approved tool or strip the private details first.", 4],
+      ["Paste only the “important” parts.", 1],
+      ["Ask the AI whether it’s safe.", 2],
+      ["Something else.", 3]
+    ]},
+    { dim: "framing", text: "You have a complicated problem with no obvious solution. How do you start?", answers: [
+      ["Describe it and see what AI suggests.", 1],
+      ["Break the problem into smaller parts.", 3],
+      ["Ask AI which questions or missing facts matter most.", 4],
+      ["Usually, I don’t use AI for problems like this.", 1],
+      ["Something else.", 2]
+    ]},
+    { dim: "craft", text: "You need the answer in a specific shape — a table, a checklist, a 100-word summary. What do you do?", answers: [
+      ["Hope it guesses the format.", 0],
+      ["State the format, the length, and who it’s for, up front.", 4],
+      ["Ask for everything and trim it down myself.", 2],
+      ["Take whatever format it gives me first.", 1],
+      ["Something else.", 3]
+    ]},
+    { dim: "iterating", text: "AI’s first draft misses the point. What do you do?", answers: [
+      ["Accept it — I don’t want to spend more time on it.", 0],
+      ["Point to the exact part that’s wrong and describe what “right” looks like.", 4],
+      ["Repeat the same request, word for word.", 1],
+      ["Start a brand-new chat and hope for better luck.", 2],
+      ["Something else.", 3]
+    ]},
+    { dim: "judgment", text: "What is your main goal when using AI?", answers: [
       ["Get an answer quickly.", 1],
       ["Understand the situation better.", 3],
       ["Get help making a decision while keeping responsibility for it.", 4],
       ["Have AI handle as much of the work as possible.", 2],
       ["Explore possibilities I hadn’t considered.", 3]
+    ]},
+    { dim: "framing", text: "Before asking AI to compare options for a major purchase, what do you do?", answers: [
+      ["Ask for its top recommendation right away.", 0],
+      ["Set my budget and must-haves first, then ask for a comparison against them.", 4],
+      ["Skip AI and just read reviews myself.", 1],
+      ["Ask AI what criteria people usually compare on.", 3],
+      ["Something else.", 2]
+    ]},
+    { dim: "verifying", text: "AI writes a polished paragraph, but you don’t recognize the claims in it. What do you do?", answers: [
+      ["Use it — polished means professional.", 0],
+      ["Ask AI for its sources, then spot-check that they’re real.", 4],
+      ["Read it once for typos and send it.", 1],
+      ["Rewrite it in my own words without checking the claims.", 2],
+      ["Something else.", 3]
+    ]},
+    { dim: "iterating", text: "You’re several exchanges in and the answers keep getting more generic. What do you do?", answers: [
+      ["Keep asking — eventually it will get specific.", 1],
+      ["Add a concrete example and a constraint it hasn’t had yet.", 4],
+      ["Switch to a different AI and start over.", 2],
+      ["Decide AI simply can’t do this task.", 0],
+      ["Something else.", 3]
+    ]},
+    { dim: "judgment", text: "The decision is high-stakes and irreversible — medical, legal, or financial. How do you use AI?", answers: [
+      ["Let AI’s recommendation carry the most weight.", 0],
+      ["Use AI to understand the options and the right questions, then decide with a qualified human.", 4],
+      ["Don’t use AI at all for anything serious.", 2],
+      ["Use it, but only when it sounds confident.", 1],
+      ["Something else.", 3]
+    ]},
+    { dim: "craft", text: "AI produces a long, well-organized plan. What’s your last step before acting on it?", answers: [
+      ["Act on it — being organized means it’s sound.", 0],
+      ["Find the weakest assumption in it and test that first.", 4],
+      ["Forward it to my team as-is.", 1],
+      ["Ask AI to make it longer and more detailed.", 2],
+      ["Something else.", 3]
     ]}
   ];
   const MAX = questions.length * 4;
@@ -333,11 +403,11 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
     const total = answers.reduce((s, a) => s + (a ? a.score : 0), 0);
     const percent = Math.round((total / MAX) * 100);
     let title, description, tips;
-    if (total <= 7) {
+    if (percent <= 35) {
       title = "The Explorer";
       description = "You may use AI mainly to get started and see what comes back. A useful next step is to make your goal clearer and check high-impact claims before acting.";
       tips = ["Ask AI to list the key factors before recommending an answer.", "Verify important facts with a reliable independent source.", "Use AI to compare options rather than handing it the final decision."];
-    } else if (total <= 14) {
+    } else if (percent <= 70) {
       title = "The Collaborator";
       description = "You show signs of using AI as a thinking partner. You can build on that by making assumptions visible and checking whether the answer actually fits your goal.";
       tips = ["Ask for alternatives and the strongest argument against each one.", "Separate known facts from assumptions and guesses.", "Revisit the goal when new information changes the problem."];
@@ -346,6 +416,21 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
       description = "Your answers suggest a structured approach: clarifying goals, testing claims, and comparing possible paths. Keep human judgment in the loop for consequential decisions.";
       tips = ["Set decision criteria before comparing options.", "Cross-check high-stakes claims and note uncertainty.", "Review outcomes later to learn which methods actually worked."];
     }
+    const dimNames = { framing: "Framing the problem", verifying: "Verifying claims", iterating: "Iterating & refining", judgment: "Judgment & limits", craft: "Craft & format" };
+    const dimTips = {
+      framing: "Before your next AI task, write down the goal, the constraints, and what a good answer must include — then ask.",
+      verifying: "Pick the one claim your decision depends on and trace it to an independent source before acting on it.",
+      iterating: "When a draft misses, name the exact gap and show an example of what “right” looks like instead of starting over.",
+      judgment: "For high-stakes or private material, set your rule before you start: what AI may see, and who makes the final call.",
+      craft: "State the format, length, and audience up front — then check the output against all three before using it."
+    };
+    const dimScores = {};
+    answers.forEach((a, i) => { const d = questions[i].dim; dimScores[d] = (dimScores[d] || 0) + (a ? a.score : 0); });
+    const dims = Object.keys(dimNames);
+    const best = dims.reduce((x, y) => (dimScores[y] > dimScores[x] ? y : x), dims[0]);
+    const worst = dims.reduce((x, y) => (dimScores[y] < dimScores[x] ? y : x), dims[0]);
+    description += ` Strongest area: ${dimNames[best]}. Area to grow: ${dimNames[worst]}.`;
+    tips = [...tips, dimTips[worst]];
     $("resultTitle").textContent = title;
     $("resultScore").textContent = `${total} / ${MAX} · ${percent}% of available points`;
     $("resultText").textContent = description;
@@ -356,7 +441,7 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
     saveResult(); updateEmail(); goTo(result); $("resultTitle").focus({ preventScroll: true });
   }
 
-  function restart() { try { localStorage.removeItem("rni_result_v1"); } catch (_) {} index = 0; answers = Array(questions.length).fill(null); $("copyStatus").textContent = ""; render(); }
+  function restart() { try { localStorage.removeItem("rni_result_v2"); } catch (_) {} index = 0; answers = Array(questions.length).fill(null); $("copyStatus").textContent = ""; render(); }
 
   back.addEventListener("click", () => { if (index > 0) { index--; render(); } });
   $("restartButton").addEventListener("click", restart);
@@ -405,7 +490,7 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
   $("statNext").addEventListener("click", () => stepStats(1));
 
   // ---- result: save, email, share ----
-  const KEY = "rni_result_v1";
+  const KEY = "rni_result_v2";
   const resultSummary = () => [$("resultTitle").textContent, $("resultScore").textContent, $("resultText").textContent, "",
     ...[...$("resultTips").children].map(li => "• " + li.textContent)].join("\n");
   function updateEmail() {
