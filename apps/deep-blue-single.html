@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src 'none'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Deep Blue — Arcade Defense</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#02040c; }
+  body { font-family:Verdana, Geneva, Tahoma, sans-serif; color:#dff6ff; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #game { position:fixed; inset:0; display:block; }
+  .hud { position:fixed; top:0; left:0; right:0; display:flex; gap:6px; align-items:center; justify-content:space-between;
+    padding:calc(6px + env(safe-area-inset-top)) 8px 6px 8px; pointer-events:none; z-index:5; flex-wrap:wrap; }
+  .pill { background:rgba(6,20,38,.82); border:1px solid rgba(0,229,255,.55); border-radius:999px;
+    padding:5px 10px; font-size:12px; font-weight:bold; letter-spacing:.4px; color:#dff6ff;
+    box-shadow:0 0 10px rgba(0,229,255,.25); white-space:nowrap; }
+  .pill.hot { border-color:rgba(255,46,136,.8); box-shadow:0 0 12px rgba(255,46,136,.45); color:#ffd7ea; }
+  .pill.gold { border-color:rgba(255,209,0,.8); color:#fff3b0; box-shadow:0 0 12px rgba(255,209,0,.35); }
+  #lifeWrap { flex:1 1 120px; max-width:260px; height:16px; border-radius:999px; border:1px solid rgba(0,255,170,.7);
+    background:rgba(6,20,38,.82); overflow:hidden; position:relative; }
+  #lifeBar { height:100%; width:100%; background:linear-gradient(90deg,#00ffa9,#00e5ff); transition:width .18s; }
+  #lifeTxt { position:absolute; inset:0; text-align:center; font-size:11px; font-weight:bold; line-height:16px; color:#02131f; }
+  #quests { position:fixed; left:8px; top:64px; z-index:5; display:flex; flex-direction:column; gap:4px; pointer-events:none; max-width:62vw; }
+  .quest { background:rgba(6,20,38,.78); border:1px solid rgba(178,75,255,.55); border-radius:10px; padding:4px 8px;
+    font-size:11px; color:#ecd9ff; box-shadow:0 0 8px rgba(178,75,255,.25); }
+  .quest.done { border-color:rgba(0,255,170,.8); color:#b9ffe6; text-decoration:line-through; }
+  #powers { position:fixed; right:8px; top:64px; z-index:5; display:flex; flex-direction:column; gap:4px; align-items:flex-end; pointer-events:none; }
+  .power { background:rgba(6,20,38,.82); border-radius:999px; padding:4px 9px; font-size:11px; font-weight:bold; display:none; }
+  .power.on { display:block; }
+  #voltP { border:1px solid #ffe600; color:#fff59d; box-shadow:0 0 10px rgba(255,230,0,.5); }
+  #freezeP { border:1px solid #80d8ff; color:#d6f4ff; box-shadow:0 0 10px rgba(128,216,255,.5); }
+  #shieldP { border:1px solid #00ffa9; color:#b9ffe6; box-shadow:0 0 10px rgba(0,255,169,.5); }
+  #rapidP { border:1px solid #ff4081; color:#ffd7ea; box-shadow:0 0 10px rgba(255,64,129,.5); }
+  #doubleP { border:1px solid #ffd900; color:#fff3b0; box-shadow:0 0 10px rgba(255,217,0,.5); }
+  #bossWrap { position:fixed; left:50%; transform:translateX(-50%); top:calc(40px + env(safe-area-inset-top)); z-index:5;
+    width:min(520px,72vw); display:none; text-align:center; }
+  #bossName { font-size:12px; font-weight:bold; letter-spacing:2px; color:#ff8fb8; text-shadow:0 0 8px rgba(255,46,136,.9); margin-bottom:3px; }
+  #bossBarOuter { height:10px; border:1px solid rgba(255,46,136,.85); border-radius:999px; background:rgba(20,0,14,.8); overflow:hidden; }
+  #bossBar { height:100%; width:100%; background:linear-gradient(90deg,#ff2e88,#b24dff); }
+  #controls { position:fixed; left:0; right:0; bottom:0; z-index:6; display:flex; justify-content:space-between; align-items:flex-end;
+    padding:8px 10px calc(10px + env(safe-area-inset-bottom)) 10px; pointer-events:none; }
+  .ctlGroup { display:flex; gap:6px; align-items:center; pointer-events:auto; }
+  button { font-family:inherit; cursor:pointer; }
+  .ctl { background:rgba(6,20,38,.88); border:1px solid rgba(0,229,255,.6); color:#dff6ff; border-radius:999px;
+    padding:9px 13px; font-size:13px; font-weight:bold; box-shadow:0 0 10px rgba(0,229,255,.25); }
+  .ctl:active { background:#00e5ff; color:#02131f; }
+  .ctl.pink { border-color:rgba(255,46,136,.75); box-shadow:0 0 10px rgba(255,46,136,.35); }
+  #toast { position:fixed; left:50%; top:22%; transform:translateX(-50%); z-index:8; pointer-events:none;
+    background:rgba(8,10,30,.92); border:1px solid rgba(255,209,0,.85); color:#fff3b0; border-radius:12px;
+    padding:10px 16px; font-size:14px; font-weight:bold; text-align:center; box-shadow:0 0 22px rgba(255,209,0,.4);
+    opacity:0; transition:opacity .25s; max-width:88vw; }
+  #toast.show { opacity:1; }
+  #overlay { position:fixed; inset:0; z-index:10; display:none; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at 50% 35%, rgba(10,30,70,.88), rgba(1,2,10,.96)); padding:16px; }
+  #overlay.show { display:flex; }
+  .card { width:min(520px,94vw); text-align:center; border:1px solid rgba(0,229,255,.65); border-radius:20px;
+    background:rgba(4,12,28,.92); padding:26px 20px; box-shadow:0 0 34px rgba(0,229,255,.35), 0 0 60px rgba(255,46,136,.18) inset; }
+  .title1 { font-size:38px; font-weight:bold; letter-spacing:3px; color:#00e5ff; text-shadow:0 0 16px rgba(0,229,255,.95), 0 0 42px rgba(0,229,255,.5); }
+  .title2 { font-size:20px; font-weight:bold; letter-spacing:5px; color:#ff2e88; text-shadow:0 0 14px rgba(255,46,136,.95); margin-top:2px; }
+  .sub { margin-top:12px; font-size:13px; color:#bfe9ff; line-height:1.55; }
+  .statRow { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .bigBtn { margin-top:20px; background:linear-gradient(90deg,#00e5ff,#b24dff); color:#ffffff; border:none; border-radius:999px;
+    padding:14px 38px; font-size:17px; font-weight:bold; letter-spacing:1px; box-shadow:0 0 22px rgba(0,229,255,.6); }
+  .bigBtn:active { filter:brightness(1.3); }
+  .ghostBtn { margin-top:10px; background:transparent; color:#9fdcff; border:1px solid rgba(159,220,255,.5); border-radius:999px; padding:9px 22px; font-size:13px; font-weight:bold; }
+  .qList { margin-top:12px; text-align:left; font-size:12.5px; color:#ecd9ff; line-height:1.7; }
+  .warn { color:#ff8fb8; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div class="hud">
+  <div class="pill" id="levelPill">LEVEL 1</div>
+  <div id="lifeWrap"><div id="lifeBar"></div><div id="lifeTxt">HULL 100%</div></div>
+  <div class="pill gold" id="creditPill">◉ 500</div>
+  <div class="pill" id="killPill">KILLS 0/22</div>
+  <div class="pill hot" id="scorePill">SCORE 0</div>
+</div>
+
+<div id="bossWrap"><div id="bossName">BOSS</div><div id="bossBarOuter"><div id="bossBar"></div></div></div>
+<div id="quests"></div>
+<div id="powers">
+  <div class="power" id="voltP">⚡ VOLT ARC 0s</div>
+  <div class="power" id="freezeP">❄ FREEZE 0s</div>
+  <div class="power" id="shieldP">🛡 SHIELD 0s</div>
+  <div class="power" id="rapidP">» RAPID 0s</div>
+  <div class="power" id="doubleP">✕2 CREDITS 0s</div>
+</div>
+
+<div id="controls">
+  <div class="ctlGroup">
+    <button class="ctl" id="betDown" type="button">− BET</button>
+    <div class="pill gold" id="betPill">BET 5</div>
+    <button class="ctl" id="betUp" type="button">BET +</button>
+  </div>
+  <div class="ctlGroup">
+    <button class="ctl pink" id="pauseBtn" type="button">II</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="overlay"><div class="card" id="card"></div></div>
+
+<script>
+'use strict';
+/* Deep Blue — Arcade Defense. Single-player level defense.
+   Fish hunt the turret. Ammo is credits: every shot costs, every kill pays.
+   Original procedural art only. No external assets. */
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const el = {};
+['levelPill','lifeBar','lifeTxt','creditPill','killPill','scorePill','betPill','quests','toast','overlay','card',
+ 'bossWrap','bossName','bossBar','voltP','freezeP','shieldP','rapidP','doubleP'].forEach(function(id){ el[id]=document.getElementById(id); });
+
+let W=0,H=0,DPR=1;
+function resize(){
+  DPR = Math.min(2, window.devicePixelRatio||1);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = Math.floor(W*DPR); canvas.height = Math.floor(H*DPR);
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', resize); resize();
+
+function mulberry32(a){ return function(){ a|=0; a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function dist2(ax,ay,bx,by){ const dx=ax-bx, dy=ay-by; return dx*dx+dy*dy; }
+
+/* ---------- species ----------
+   hp is in coin-damage: a shot deals damage equal to its bet cost.
+   reward > typical cost to kill, so accurate fire profits and spraying bleeds. */
+const SPECIES = [
+  { id:'sardine', name:'Sardine',    hp:6,  reward:11, dmg:3,  speed:78, r:12, len:1.5, col:'#8be9ff', glow:'#00b0ff', pat:'none',  minL:1, w:30 },
+  { id:'clown',   name:'Clownfish',  hp:10, reward:18, dmg:3,  speed:58, r:15, len:1.25,col:'#ffb04a', glow:'#ff7b00', pat:'stripe',minL:1, w:26 },
+  { id:'jelly',   name:'Jellyfish',  hp:14, reward:22, dmg:4,  speed:36, r:17, len:0.9, col:'#f48bff', glow:'#d500f9', pat:'jelly', minL:1, w:14 },
+  { id:'puffer',  name:'Puffer',     hp:30, reward:38, dmg:5,  speed:42, r:20, len:0.95,col:'#c6ff4a', glow:'#76ff03', pat:'spots', minL:2, w:14 },
+  { id:'frost',   name:'Frost Ray',  hp:35, reward:48, dmg:5,  speed:50, r:19, len:1.35,col:'#aee9ff', glow:'#4fc3f7', pat:'stripe',minL:2, w:9,  power:'freeze', powerSecs:9 },
+  { id:'volt',    name:'Volt Eel',   hp:45, reward:55, dmg:6,  speed:70, r:17, len:2.3, col:'#fff94a', glow:'#ffea00', pat:'eel',   minL:3, w:9,  power:'volt',   powerSecs:20 },
+  { id:'gold',    name:'Golden Fish',hp:12, reward:68, dmg:3,  speed:98, r:14, len:1.2, col:'#ffe94a', glow:'#ffc400', pat:'spots', minL:3, w:6 },
+  { id:'turtle',  name:'Sea Turtle', hp:75, reward:62, dmg:8,  speed:30, r:26, len:1.05,col:'#4affa4', glow:'#00e676', pat:'shell', minL:4, w:8,  power:'shield', powerSecs:15 },
+  { id:'shark',   name:'Shark',      hp:90, reward:84, dmg:12, speed:84, r:28, len:1.9, col:'#b0c7de', glow:'#78909c', pat:'shark', minL:5, w:8 }
+];
+const SPEC = Object.create(null);
+SPECIES.forEach(function(s){ SPEC[s.id]=s; });
+const BOSSES = [
+  { id:'dragon', name:'NEON SEA DRAGON', col:'#ff4a6e', glow:'#ff1744', len:3.4 },
+  { id:'kraken', name:'CYBER KRAKEN',    col:'#c44aff', glow:'#aa00ff', len:1.5 },
+  { id:'mega',   name:'MEGALODON PRIME', col:'#4ac8ff', glow:'#0091ea', len:2.6 }
+];
+const BETS = [1,2,5,10];
+
+/* ---------- save (best only) ---------- */
+const save = { bestLevel:0, bestScore:0 };
+try {
+  const raw = localStorage.getItem('dbsp_save_v1');
+  if (raw) { const p = JSON.parse(raw); if (p && typeof p==='object') {
+    if (Number.isFinite(p.bestLevel)) save.bestLevel = clamp(Math.floor(p.bestLevel),0,999);
+    if (Number.isFinite(p.bestScore)) save.bestScore = clamp(Math.floor(p.bestScore),0,999999999);
+  } }
+} catch(e) { /* storage unavailable: run without it */ }
+function persist(){
+  try { localStorage.setItem('dbsp_save_v1', JSON.stringify(save)); } catch(e) {}
+}
+
+/* ---------- game state ---------- */
+const G = {
+  state:'menu',           // menu | playing | levelclear | gameover | paused
+  level:1, credits:500, hp:100, score:0,
+  betIdx:2, firing:false, aimX:0, aimY:0, fireCd:0,
+  kills:0, killsNeeded:22, earnedRun:0, shotsRun:0, hitsRun:0,
+  fish:[], bullets:[], parts:[], floats:[], bolts:[],
+  spawnT:0, bossSpawnT:0, boss:null, bossPhase:0, bossChargeT:0, minionT:0,
+  powers:{ volt:0, freeze:0, shield:0, rapid:0, double:0 },
+  quests:[], noHitT:0, shake:0, redFlash:0, time:0, combo:0, comboT:0,
+  turret:{ x:0, y:0, ang:-Math.PI/2, r:26 }
+};
+G.aimX = W/2; G.aimY = H/3;
+
+let toastT = null;
+function toast(msg, ms){
+  el.toast.textContent = msg;
+  el.toast.classList.add('show');
+  if (toastT) clearTimeout(toastT);
+  toastT = setTimeout(function(){ el.toast.classList.remove('show'); }, ms||1900);
+}
+
+/* ---------- quests ---------- */
+function buildQuests(level){
+  const rng = mulberry32(level*7919+13);
+  const qs = [];
+  const pool = SPECIES.filter(function(s){ return s.minL<=level; });
+  const pick = pool[Math.floor(rng()*pool.length)];
+  const n1 = 4 + Math.floor(rng()*4) + Math.floor(level/2);
+  qs.push({ kind:'species', species:pick.id, target:n1, prog:0, done:false,
+    label:'Kill '+n1+' '+pick.name, reward:60+level*10, power:null });
+  qs.push({ kind:'earn', target:220+level*60, prog:0, done:false,
+    label:'Earn '+(220+level*60)+' credits from kills', reward:50+level*10, power:'rapid', powerSecs:14 });
+  if (level>=3) {
+    qs.push({ kind:'species', species:'volt', target:2, prog:0, done:false,
+      label:'Kill 2 Volt Eels', reward:80+level*10, power:'volt', powerSecs:16 });
+  } else if (level>=2) {
+    qs.push({ kind:'nohit', target:35, prog:0, done:false,
+      label:'Take no hits for 35s', reward:60, power:'shield', powerSecs:12 });
+  } else {
+    qs.push({ kind:'kills', target:12, prog:0, done:false,
+      label:'Kill 12 fish total', reward:50, power:null });
+  }
+  return qs;
+}
+function renderQuests(){
+  el.quests.replaceChildren();
+  G.quests.forEach(function(q){
+    const d = document.createElement('div');
+    d.className = 'quest'+(q.done?' done':'');
+    d.textContent = (q.done?'✓ ':'▸ ') + q.label + (q.done?'':' — '+Math.min(q.prog,q.target)+'/'+q.target);
+    el.quests.appendChild(d);
+  });
+}
+function grantPower(kind, secs){
+  if (!kind) return;
+  G.powers[kind] = Math.max(G.powers[kind], secs||10);
+  const names = { volt:'⚡ VOLT ARC', freeze:'❄ FREEZE', shield:'🛡 SHIELD', rapid:'» RAPID FIRE', double:'✕2 CREDITS' };
+  toast(names[kind]||'POWER-UP', 1300);
+}
+function questProgress(kind, speciesId, amount){
+  let changed = false;
+  G.quests.forEach(function(q){
+    if (q.done) return;
+    let hit = false;
+    if (q.kind===kind && kind==='species' && q.species===speciesId) hit = true;
+    else if (q.kind===kind && kind!=='species') hit = true;
+    if (hit) { q.prog += amount; changed = true; }
+    if (q.prog>=q.target) {
+      q.done = true;
+      G.credits += q.reward; G.score += q.reward;
+      toast('QUEST COMPLETE  +'+q.reward+' ◉', 1900);
+      if (q.power) grantPower(q.power, q.powerSecs||12);
+    }
+  });
+  if (changed || G.quests.some(function(q){return q.done;})) renderQuests();
+}
+</script>
+<script>
+'use strict';
+/* ---------- spawning ---------- */
+function turretPos(){ G.turret.x = W/2; G.turret.y = H-86; }
+turretPos();
+function spawnFish(forceId){
+  const L = G.level;
+  let spec = null;
+  if (forceId && SPEC[forceId]) spec = SPEC[forceId];
+  else {
+    const pool = SPECIES.filter(function(s){ return s.minL<=L; });
+    let total = 0; pool.forEach(function(s){ total += s.w; });
+    let roll = Math.random()*total;
+    for (let i=0;i<pool.length;i++){ roll -= pool[i].w; if (roll<=0){ spec = pool[i]; break; } }
+    if (!spec) spec = pool[0];
+  }
+  const edge = Math.random();
+  let x, y;
+  if (edge<0.55){ x = 30+Math.random()*(W-60); y = -30; }
+  else if (edge<0.78){ x = -30; y = Math.random()*H*0.45; }
+  else { x = W+30; y = Math.random()*H*0.45; }
+  const hpMul = 1 + (L-1)*0.28;
+  const spMul = 1 + (L-1)*0.07;
+  G.fish.push({
+    spec:spec, x:x, y:y, hp:Math.round(spec.hp*hpMul), maxHp:Math.round(spec.hp*hpMul),
+    speed:spec.speed*spMul*(0.85+Math.random()*0.3), r:spec.r,
+    wob:Math.random()*Math.PI*2, wobSp:1.5+Math.random()*2, ang:0, flash:0, boss:false
+  });
+}
+function spawnBoss(){
+  const L = G.level;
+  const def = BOSSES[(L-1)%BOSSES.length];
+  const hp = Math.round((750 + (L-1)*430) * (1 + Math.floor((L-1)/BOSSES.length)*0.35));
+  G.boss = {
+    spec:{ id:def.id, name:def.name, col:def.col, glow:def.glow, pat:'boss', len:def.len, r:64 },
+    x:W/2, y:-90, hp:hp, maxHp:hp, speed:30+(L*2), r:64,
+    wob:0, wobSp:1, ang:Math.PI/2, flash:0, boss:true, reward:380 + L*110, dmg:20
+  };
+  G.fish.push(G.boss);
+  G.bossPhase = 1; G.bossChargeT = 3.5; G.minionT = 2.2;
+  el.bossName.textContent = def.name + '  —  LEVEL ' + L;
+  el.bossWrap.style.display = 'block';
+  toast('⚠ ' + def.name + ' ⚠', 2400);
+}
+
+/* ---------- combat ---------- */
+function fireBullet(){
+  const bet = BETS[G.betIdx];
+  if (G.credits < bet) { toast('OUT OF AMMO — NEED '+bet+' ◉', 900); return; }
+  G.credits -= bet; G.shotsRun++;
+  const a = G.turret.ang;
+  G.bullets.push({ x:G.turret.x + Math.cos(a)*30, y:G.turret.y + Math.sin(a)*30,
+    vx:Math.cos(a)*760, vy:Math.sin(a)*760, dmg:bet, life:1.1 });
+  G.parts.push({ x:G.turret.x + Math.cos(a)*34, y:G.turret.y + Math.sin(a)*34,
+    vx:Math.cos(a)*40, vy:Math.sin(a)*40, life:0.07, max:0.07, r:5, col:'#00e5ff' });
+}
+function damageFish(f, dmg, hx, hy){
+  f.hp -= dmg; f.flash = 0.09;
+  if (G.powers.volt>0) {
+    let chained = 0;
+    const others = G.fish.filter(function(o){ return o!==f && !o.dead; });
+    for (let i=0;i<others.length && chained<3;i++){
+      const o = others[i];
+      if (dist2(o.x,o.y,f.x,f.y) < 120*120) {
+        o.hp -= Math.max(1, Math.round(dmg*0.6)); o.flash = 0.09;
+        G.bolts.push({ x1:f.x, y1:f.y, x2:o.x, y2:o.y, life:0.12 });
+        if (o.hp<=0 && !o.dead) killFish(o, false);
+        chained++;
+      }
+    }
+  }
+  if (f.hp<=0 && !f.dead) killFish(f, true);
+}
+function killFish(f, direct){
+  f.dead = true;
+  const isBoss = !!f.boss;
+  const rewardBase = isBoss ? f.reward : f.spec.reward;
+  const reward = Math.round(rewardBase * (G.powers.double>0 ? 2 : 1));
+  G.credits += reward; G.score += reward + (isBoss?500:0);
+  G.earnedRun += reward; G.kills++; G.combo++; G.comboT = 2.2;
+  for (let i=0;i<(isBoss?34:10);i++){
+    const a = Math.random()*Math.PI*2, sp = 40+Math.random()*170;
+    G.parts.push({ x:f.x, y:f.y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
+      life:0.35+Math.random()*0.4, max:0.7, r:2+Math.random()*3.5, col:f.spec.glow });
+  }
+  G.floats.push({ x:f.x, y:f.y-10, txt:'+'+reward+' ◉', life:1, col:'#ffd94a' });
+  if (!isBoss) {
+    questProgress('species', f.spec.id, 1);
+    questProgress('kills', null, 1);
+    questProgress('earn', null, rewardBase);
+    if (f.spec.power) grantPower(f.spec.power, f.spec.powerSecs||12);
+    if (f.spec.id==='gold') grantPower('double', 16);
+    if (f.spec.id==='puffer' && Math.random()<0.35) grantPower('rapid', 12);
+  } else {
+    onBossDown();
+  }
+}
+function onBossDown(){
+  el.bossWrap.style.display = 'none';
+  G.boss = null; G.bossPhase = 0;
+  const bonus = 150 + G.level*50;
+  G.credits += bonus; G.score += bonus;
+  const heal = 25;
+  G.hp = clamp(G.hp + heal, 0, 100);
+  save.bestLevel = Math.max(save.bestLevel, G.level);
+  save.bestScore = Math.max(save.bestScore, G.score); persist();
+  showLevelClear(bonus, heal);
+}
+function turretHit(f){
+  const shielded = G.powers.shield>0;
+  let dmg = f.boss ? f.dmg : f.spec.dmg + Math.floor((G.level-1)/3);
+  if (shielded) dmg = 0;
+  if (dmg>0) {
+    G.hp -= dmg; G.redFlash = 0.5; G.shake = 9; G.combo = 0; G.noHitT = 0;
+    G.floats.push({ x:G.turret.x, y:G.turret.y-44, txt:'-'+dmg+'% HULL', life:1.1, col:'#ff5b7f' });
+  } else {
+    G.floats.push({ x:G.turret.x, y:G.turret.y-44, txt:'BLOCKED', life:0.9, col:'#4affa4' });
+  }
+  f.dead = true;
+  if (G.hp<=0) { G.hp = 0; gameOver('Your turret was overrun on Level '+G.level+'.'); }
+}
+
+/* ---------- flow / overlays ---------- */
+function clearCard(){ el.card.replaceChildren(); }
+function addEl(tag, cls, txt, parent){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt!=null) n.textContent = txt;
+  (parent||el.card).appendChild(n); return n;
+}
+function showMenu(){
+  G.state = 'menu'; el.overlay.classList.add('show'); clearCard();
+  addEl('div','title1','DEEP BLUE');
+  addEl('div','title2','ARCADE DEFENSE');
+  addEl('div','sub','The fish are coming for your turret. Hold fire to shoot.');
+  addEl('div','sub','Every shot costs credits. Every kill pays. Spend ammo on the right fish — Volt Eels grant ⚡ Volt Arc, Frost Rays grant ❄ Freeze, Turtles grant 🛡 Shield, Golden Fish grant ✕2 Credits.');
+  addEl('div','sub','Clear the kill quota, beat the boss, finish quests, climb levels. If the fish reach you, they bite your hull.');
+  const row = addEl('div','statRow');
+  addEl('div','pill gold','START ◉ 500', row);
+  addEl('div','pill','HULL 100%', row);
+  if (save.bestScore>0) addEl('div','pill hot','BEST '+save.bestScore+' · LV '+save.bestLevel, row);
+  const b = addEl('button','bigBtn','▶  PLAY');
+  b.type='button'; b.addEventListener('click', function(){ startRun(); });
+}
+function startRun(){
+  G.level = 1; G.credits = 500; G.hp = 100; G.score = 0;
+  G.earnedRun = 0; G.shotsRun = 0; G.hitsRun = 0;
+  startLevel(1, true);
+}
+function startLevel(level, fresh){
+  G.level = level;
+  G.kills = 0; G.killsNeeded = 18 + level*4;
+  G.fish = []; G.bullets = []; G.bolts = [];
+  G.boss = null; G.bossPhase = 0; el.bossWrap.style.display = 'none';
+  G.powers = { volt:0, freeze:0, shield:0, rapid:0, double:0 };
+  G.quests = buildQuests(level); renderQuests();
+  G.noHitT = 0; G.spawnT = 0.4;
+  G.state = 'playing'; el.overlay.classList.remove('show');
+  toast('LEVEL '+level+' — KILL '+G.killsNeeded+' FISH', 2000);
+}
+function showLevelClear(bonus, heal){
+  G.state = 'levelclear'; el.overlay.classList.add('show'); clearCard();
+  addEl('div','title2','LEVEL '+G.level+' CLEAR');
+  addEl('div','sub','Boss down. +'+bonus+' ◉ salvage · +'+heal+'% hull repair');
+  const row = addEl('div','statRow');
+  addEl('div','pill gold','◉ '+G.credits, row);
+  addEl('div','pill','SCORE '+G.score, row);
+  addEl('div','pill','HULL '+Math.round(G.hp)+'%', row);
+  const done = G.quests.filter(function(q){ return q.done; }).length;
+  addEl('div','sub','Quests completed: '+done+' / '+G.quests.length);
+  const b = addEl('button','bigBtn','NEXT LEVEL '+(G.level+1)+' ▶');
+  b.type='button';
+  b.addEventListener('click', function(){ startLevel(G.level+1, false); });
+}
+function gameOver(reason){
+  if (G.state==='gameover') return;
+  G.state = 'gameover';
+  save.bestLevel = Math.max(save.bestLevel, G.level-1);
+  save.bestScore = Math.max(save.bestScore, G.score); persist();
+  el.overlay.classList.add('show'); clearCard();
+  addEl('div','title1','GAME OVER');
+  addEl('div','sub', reason);
+  const row = addEl('div','statRow');
+  addEl('div','pill hot','LEVEL '+G.level, row);
+  addEl('div','pill gold','SCORE '+G.score, row);
+  addEl('div','pill','EARNED ◉ '+G.earnedRun, row);
+  const acc = G.shotsRun>0 ? Math.round(100*G.hitsRun/Math.max(1,G.shotsRun)) : 0;
+  addEl('div','sub','Shots fired: '+G.shotsRun+' · Accuracy on hits: '+acc+'%');
+  const b = addEl('button','bigBtn','↻  PLAY AGAIN');
+  b.type='button'; b.addEventListener('click', function(){ startRun(); });
+  const m = addEl('button','ghostBtn','MENU');
+  m.type='button'; m.addEventListener('click', function(){ showMenu(); });
+}
+function togglePause(){
+  if (G.state==='playing') { G.state='paused'; el.overlay.classList.add('show'); clearCard();
+    addEl('div','title2','PAUSED');
+    const b = addEl('button','bigBtn','▶  RESUME'); b.type='button';
+    b.addEventListener('click', togglePause);
+    const m = addEl('button','ghostBtn','QUIT TO MENU'); m.type='button';
+    m.addEventListener('click', function(){ G.state='menu'; showMenu(); });
+  } else if (G.state==='paused') { G.state='playing'; el.overlay.classList.remove('show'); }
+}
+document.getElementById('pauseBtn').addEventListener('click', togglePause);
+document.getElementById('betDown').addEventListener('click', function(){ G.betIdx = Math.max(0, G.betIdx-1); });
+document.getElementById('betUp').addEventListener('click', function(){ G.betIdx = Math.min(BETS.length-1, G.betIdx+1); });
+
+/* ---------- input ---------- */
+function setAim(x,y){ G.aimX = x; G.aimY = y; }
+canvas.addEventListener('pointermove', function(e){ setAim(e.clientX, e.clientY); });
+canvas.addEventListener('pointerdown', function(e){ setAim(e.clientX, e.clientY); if (G.state==='playing') G.firing = true; });
+window.addEventListener('pointerup', function(){ G.firing = false; });
+window.addEventListener('keydown', function(e){
+  if (e.code==='Space'){ if (G.state==='playing'){ G.firing = true; e.preventDefault(); } }
+  if (e.code==='KeyP' || e.code==='Escape') togglePause();
+  if (e.code==='Tab' || e.code==='KeyW'){ G.betIdx = (G.betIdx+1)%BETS.length; e.preventDefault(); }
+});
+window.addEventListener('keyup', function(e){ if (e.code==='Space') G.firing = false; });
+
+/* ---------- update ---------- */
+function update(dt){
+  G.time += dt;
+  turretPos();
+  G.turret.ang = Math.atan2(G.aimY - G.turret.y, G.aimX - G.turret.x);
+  // decay powers
+  let pDirty = false;
+  Object.keys(G.powers).forEach(function(k){ if (G.powers[k]>0){ G.powers[k]=Math.max(0,G.powers[k]-dt); pDirty=true; } });
+  if (G.powers.freeze>0) { /* fish slowed in movement below */ }
+  if (G.state!=='playing') return;
+
+  G.noHitT += dt;
+  G.quests.forEach(function(q){
+    if (!q.done && q.kind==='nohit') {
+      q.prog = Math.floor(G.noHitT);
+      if (q.prog>=q.target) questProgress('nohit', null, 0), q.done = q.prog>=q.target;
+      renderQuests();
+    }
+  });
+  if (G.comboT>0){ G.comboT -= dt; if (G.comboT<=0) G.combo = 0; }
+  if (G.shake>0) G.shake = Math.max(0, G.shake - dt*26);
+  if (G.redFlash>0) G.redFlash = Math.max(0, G.redFlash - dt*1.4);
+
+  // firing
+  G.fireCd -= dt;
+  const interval = G.powers.rapid>0 ? 0.075 : 0.135;
+  if (G.firing && G.fireCd<=0) { fireBullet(); G.fireCd = interval; }
+  if (G.credits < BETS[0] && G.bullets.length===0 && !G.boss) {
+    // one last check: a kill in flight could still pay; bullets empty means dry
+    gameOver('Out of ammo on Level '+G.level+'. Efficient targets matter.');
+    return;
+  }
+
+  // spawning
+  const cap = Math.min(26, 9 + G.level*2);
+  if (G.bossPhase===0) {
+    G.spawnT -= dt;
+    if (G.spawnT<=0 && G.fish.length < cap) {
+      spawnFish(); if (G.level>=4 && Math.random()<0.3) spawnFish();
+      G.spawnT = Math.max(0.34, 0.95 - G.level*0.055) * (0.7+Math.random()*0.6);
+    }
+    if (G.kills >= G.killsNeeded) spawnBoss();
+  } else if (G.boss) {
+    G.minionT -= dt;
+    if (G.minionT<=0 && G.fish.length < cap) { spawnFish(Math.random()<0.5?'sardine':'clown'); G.minionT = 2.4; }
+    G.bossChargeT -= dt;
+  }
+
+  const freezeMul = G.powers.freeze>0 ? 0.38 : 1;
+
+  // fish movement — everything hunts the turret
+  for (let i=0;i<G.fish.length;i++){
+    const f = G.fish[i];
+    if (f.dead) continue;
+    if (f.flash>0) f.flash -= dt;
+    const dx = G.turret.x - f.x, dy = G.turret.y - f.y;
+    const d = Math.sqrt(dx*dx+dy*dy) || 1;
+    let vx = dx/d, vy = dy/d;
+    if (f.boss) {
+      // boss: approach, orbit at range, periodic charge
+      const charging = G.bossChargeT < 0 && G.bossChargeT > -1.1;
+      if (G.bossChargeT < -1.1) G.bossChargeT = 3.6 + Math.random()*1.6;
+      if (!charging && d < 250) { // orbit
+        const px = -vy, py = vx;
+        vx = px*0.9 + vx*0.12; vy = py*0.9 + vy*0.12;
+        const n = Math.sqrt(vx*vx+vy*vy)||1; vx/=n; vy/=n;
+      }
+      const spd = f.speed * (charging?4.4:1) * freezeMul;
+      f.x += vx*spd*dt; f.y += vy*spd*dt;
+      f.ang = Math.atan2(vy, vx);
+    } else {
+      f.wob += dt * f.wobSp;
+      const wobAmt = f.spec.pat==='eel' ? 0.85 : 0.35;
+      const px = -vy, py = vx;
+      const wx = vx + px*Math.sin(f.wob)*wobAmt;
+      const wy = vy + py*Math.sin(f.wob)*wobAmt;
+      const n = Math.sqrt(wx*wx+wy*wy)||1;
+      f.x += (wx/n)*f.speed*freezeMul*dt;
+      f.y += (wy/n)*f.speed*freezeMul*dt;
+      f.ang = Math.atan2(wy, wx);
+    }
+    if (d < f.r + G.turret.r - 4) turretHit(f);
+  }
+  G.fish = G.fish.filter(function(f){ return !f.dead; });
+  if (G.boss && G.boss.dead) G.boss = null;
+
+  // bullets
+  for (let i=0;i<G.bullets.length;i++){
+    const b = G.bullets[i];
+    b.x += b.vx*dt; b.y += b.vy*dt; b.life -= dt;
+    if (b.life<=0) continue;
+    for (let j=0;j<G.fish.length;j++){
+      const f = G.fish[j];
+      if (f.dead) continue;
+      if (dist2(b.x,b.y,f.x,f.y) < (f.r+5)*(f.r+5)) {
+        b.life = 0; G.hitsRun++;
+        damageFish(f, b.dmg, b.x, b.y);
+        break;
+      }
+    }
+  }
+  G.bullets = G.bullets.filter(function(b){ return b.life>0 && b.x>-40 && b.x<W+40 && b.y>-40 && b.y<H+40; });
+
+  // particles / floats / bolts
+  G.parts.forEach(function(p){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=0.94; p.vy*=0.94; p.life-=dt; });
+  G.parts = G.parts.filter(function(p){ return p.life>0; });
+  G.floats.forEach(function(p){ p.y -= 34*dt; p.life -= dt; });
+  G.floats = G.floats.filter(function(p){ return p.life>0; });
+  G.bolts.forEach(function(p){ p.life -= dt; });
+  G.bolts = G.bolts.filter(function(p){ return p.life>0; });
+  updateHud();
+}
+
+/* ---------- HUD ---------- */
+let hudT = 0;
+function updateHud(){
+  hudT += 1;
+  el.lifeBar.style.width = clamp(G.hp,0,100)+'%';
+  el.lifeTxt.textContent = 'HULL '+Math.round(G.hp)+'%';
+  el.creditPill.textContent = '◉ '+Math.floor(G.credits);
+  el.levelPill.textContent = 'LEVEL '+G.level;
+  el.killPill.textContent = G.bossPhase===1 ? '⚠ BOSS' : 'KILLS '+Math.min(G.kills,G.killsNeeded)+'/'+G.killsNeeded;
+  el.scorePill.textContent = 'SCORE '+G.score;
+  el.betPill.textContent = 'BET '+BETS[G.betIdx];
+  if (G.boss) el.bossBar.style.width = clamp(100*G.boss.hp/G.boss.maxHp,0,100)+'%';
+  const map = { volt:el.voltP, freeze:el.freezeP, shield:el.shieldP, rapid:el.rapidP, double:el.doubleP };
+  const names = { volt:'⚡ VOLT ARC ', freeze:'❄ FREEZE ', shield:'🛡 SHIELD ', rapid:'» RAPID ', double:'✕2 CREDITS ' };
+  Object.keys(map).forEach(function(k){
+    const s = G.powers[k];
+    if (s>0){ map[k].classList.add('on'); map[k].textContent = names[k]+Math.ceil(s)+'s'; }
+    else map[k].classList.remove('on');
+  });
+  el.lifeBar.style.background = G.hp>50 ? 'linear-gradient(90deg,#00ffa9,#00e5ff)' : (G.hp>25 ? 'linear-gradient(90deg,#ffd94a,#ff9f2e)' : 'linear-gradient(90deg,#ff2e63,#ff1744)');
+}
+</script>
+<script>
+'use strict';
+/* ---------- render ---------- */
+function drawBackground(){
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#020713'); g.addColorStop(0.55,'#041a30'); g.addColorStop(1,'#02040c');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  // neon grid floor perspective lines
+  ctx.strokeStyle = 'rgba(0,229,255,0.07)'; ctx.lineWidth = 1;
+  const step = 56;
+  const off = (G.time*12)%step;
+  ctx.beginPath();
+  for (let x=-step; x<W+step; x+=step){ ctx.moveTo(x+off*0.2,0); ctx.lineTo(x, H); }
+  for (let y=0; y<H+step; y+=step){ ctx.moveTo(0,y+off); ctx.lineTo(W,y+off); }
+  ctx.stroke();
+  // drifting glow motes
+  ctx.fillStyle = 'rgba(140,240,255,0.25)';
+  for (let i=0;i<26;i++){
+    const mx = (i*173 + (G.time*9*(1+i%3))) % (W+20) - 10;
+    const my = (i*97 - (G.time*14*(1+i%4))) % (H+20);
+    ctx.beginPath(); ctx.arc(mx, my<0?my+H:my, 1.6, 0, Math.PI*2); ctx.fill();
+  }
+  if (G.powers.freeze>0){
+    ctx.fillStyle = 'rgba(128,216,255,0.08)'; ctx.fillRect(0,0,W,H);
+  }
+}
+function drawFish(f){
+  const s = f.spec;
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.rotate(f.ang);
+  ctx.shadowColor = s.glow; ctx.shadowBlur = f.flash>0 ? 26 : 14;
+  const tail = Math.sin(G.time*9 + f.wob*3) * 0.35;
+  const len = s.r * (s.len||1.2);
+  const wid = s.r * 0.78;
+  // tail
+  ctx.fillStyle = s.col;
+  ctx.globalAlpha = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(-len*0.85, 0);
+  ctx.lineTo(-len*1.35, -wid*0.75 + tail*wid);
+  ctx.lineTo(-len*1.35, wid*0.75 + tail*wid);
+  ctx.closePath(); ctx.fill();
+  // body
+  const bg = ctx.createLinearGradient(-len,0,len,0);
+  bg.addColorStop(0, s.col); bg.addColorStop(1, '#ffffff');
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = f.flash>0 ? '#ffffff' : bg;
+  ctx.beginPath(); ctx.ellipse(0,0,len,wid,0,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  // patterns
+  ctx.strokeStyle = 'rgba(2,10,20,0.55)'; ctx.fillStyle = 'rgba(2,10,20,0.45)';
+  if (s.pat==='stripe'){
+    ctx.lineWidth = 3;
+    [-0.35,0.05,0.45].forEach(function(k){ ctx.beginPath(); ctx.moveTo(len*k,-wid*0.8); ctx.lineTo(len*k,wid*0.8); ctx.stroke(); });
+  } else if (s.pat==='spots'){
+    [[-0.3,-0.3],[0.15,0.25],[0.45,-0.2]].forEach(function(p){ ctx.beginPath(); ctx.arc(len*p[0],wid*p[1],wid*0.2,0,Math.PI*2); ctx.fill(); });
+  } else if (s.pat==='shell'){
+    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,60,30,0.7)';
+    ctx.beginPath(); ctx.ellipse(0,0,len*0.62,wid*0.7,0,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-len*0.6,0); ctx.lineTo(len*0.6,0); ctx.stroke();
+  } else if (s.pat==='jelly'){
+    ctx.strokeStyle = s.col; ctx.lineWidth = 2;
+    for (let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(-len*0.5, i*wid*0.28);
+      ctx.quadraticCurveTo(-len*1.1, i*wid*0.4 + Math.sin(G.time*6+i)*4, -len*1.5, i*wid*0.5); ctx.stroke(); }
+  } else if (s.pat==='eel'){
+    ctx.strokeStyle = '#fff59d'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-len*0.7,0);
+    for (let i=0;i<=5;i++){ ctx.lineTo(-len*0.7 + i*len*0.28, Math.sin(G.time*10+i*1.4)*wid*0.35); }
+    ctx.stroke();
+  } else if (s.pat==='shark'){
+    ctx.fillStyle = s.col;
+    ctx.beginPath(); ctx.moveTo(-len*0.1,-wid*0.7); ctx.lineTo(len*0.25,-wid*1.55); ctx.lineTo(len*0.42,-wid*0.6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ff3355';
+    ctx.beginPath(); ctx.arc(len*0.55,-wid*0.3,2.4,0,Math.PI*2); ctx.fill();
+  } else if (s.pat==='boss'){
+    ctx.fillStyle = s.col;
+    for (let i=0;i<7;i++){
+      const bx = -len*0.7 + i*len*0.22;
+      ctx.beginPath(); ctx.moveTo(bx,-wid*0.8); ctx.lineTo(bx+8,-wid*1.35); ctx.lineTo(bx+16,-wid*0.8); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#ffe600';
+    ctx.beginPath(); ctx.arc(len*0.62,-wid*0.34,5,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(len*0.62,wid*0.34,5,0,Math.PI*2); ctx.fill();
+  }
+  // eye
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(len*0.55,-wid*0.32,Math.max(2.4,wid*0.2),0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#02131f';
+  ctx.beginPath(); ctx.arc(len*0.6,-wid*0.32,Math.max(1.3,wid*0.11),0,Math.PI*2); ctx.fill();
+  // power marker ring
+  if (s.power || s.id==='gold'){
+    ctx.strokeStyle = s.glow; ctx.lineWidth = 2; ctx.globalAlpha = 0.75 + Math.sin(G.time*6)*0.25;
+    ctx.beginPath(); ctx.ellipse(0,0,len*1.12,wid*1.5,0,0,Math.PI*2); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  // low-hp smoke cue (no HP bars on regular fish, per Deep Blue rule — flash + cracks only)
+  if (f.boss){
+    ctx.save();
+    ctx.font = 'bold 12px Verdana'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#ff8fb8'; ctx.shadowColor = '#ff2e88'; ctx.shadowBlur = 8;
+    ctx.fillText(s.name, f.x, f.y - f.r - 16);
+    ctx.restore();
+  }
+}
+function drawTurret(){
+  const t = G.turret;
+  ctx.save();
+  if (G.shake>0) ctx.translate((Math.random()-0.5)*G.shake, (Math.random()-0.5)*G.shake);
+  ctx.translate(t.x, t.y);
+  // base platform
+  ctx.shadowColor = '#00e5ff'; ctx.shadowBlur = 18;
+  ctx.fillStyle = '#0a2438';
+  ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0,0,t.r+9,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0;
+  // rotating barrel
+  ctx.save();
+  ctx.rotate(t.ang);
+  ctx.fillStyle = '#123a55';
+  ctx.strokeStyle = '#7be9ff'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.rect(0,-6,38,12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ff2e88';
+  ctx.beginPath(); ctx.rect(30,-3,10,6); ctx.fill();
+  ctx.restore();
+  // core
+  const cg = ctx.createRadialGradient(0,0,2,0,0,t.r);
+  cg.addColorStop(0,'#bffcff'); cg.addColorStop(0.5,'#00b8d9'); cg.addColorStop(1,'#06324a');
+  ctx.fillStyle = cg;
+  ctx.beginPath(); ctx.arc(0,0,t.r-4,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(0,0,5,0,Math.PI*2); ctx.fill();
+  // shield ring
+  if (G.powers.shield>0){
+    ctx.strokeStyle = 'rgba(0,255,169,0.85)'; ctx.lineWidth = 3;
+    ctx.shadowColor = '#00ffa9'; ctx.shadowBlur = 16;
+    ctx.beginPath(); ctx.arc(0,0,t.r+16 + Math.sin(G.time*5)*2,0,Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
+  // aim line (faint)
+  if (G.state==='playing'){
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0,229,255,0.20)'; ctx.setLineDash([4,7]);
+    ctx.beginPath(); ctx.moveTo(t.x, t.y);
+    ctx.lineTo(t.x + Math.cos(t.ang)*110, t.y + Math.sin(t.ang)*110); ctx.stroke();
+    ctx.restore();
+  }
+}
+function draw(){
+  drawBackground();
+  // bolts (volt chain)
+  ctx.save();
+  G.bolts.forEach(function(b){
+    ctx.strokeStyle = 'rgba(255,240,80,0.95)'; ctx.lineWidth = 2.5;
+    ctx.shadowColor = '#ffea00'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.moveTo(b.x1,b.y1);
+    const mx = (b.x1+b.x2)/2 + (Math.random()-0.5)*22;
+    const my = (b.y1+b.y2)/2 + (Math.random()-0.5)*22;
+    ctx.lineTo(mx,my); ctx.lineTo(b.x2,b.y2); ctx.stroke();
+  });
+  ctx.restore();
+  G.fish.forEach(drawFish);
+  // bullets
+  ctx.save();
+  ctx.fillStyle = '#aefcff'; ctx.shadowColor = '#00e5ff'; ctx.shadowBlur = 10;
+  G.bullets.forEach(function(b){
+    ctx.beginPath(); ctx.arc(b.x,b.y,3.4,0,Math.PI*2); ctx.fill();
+  });
+  ctx.restore();
+  drawTurret();
+  // particles
+  ctx.save();
+  G.parts.forEach(function(p){
+    ctx.globalAlpha = clamp(p.life/p.max,0,1);
+    ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+  });
+  ctx.restore();
+  // floaters
+  ctx.save();
+  ctx.font = 'bold 13px Verdana'; ctx.textAlign = 'center';
+  G.floats.forEach(function(p){
+    ctx.globalAlpha = clamp(p.life,0,1);
+    ctx.fillStyle = p.col; ctx.shadowColor = p.col; ctx.shadowBlur = 8;
+    ctx.fillText(p.txt, p.x, p.y);
+  });
+  ctx.restore();
+  if (G.redFlash>0){
+    ctx.fillStyle = 'rgba(255,30,60,'+(G.redFlash*0.35)+')';
+    ctx.fillRect(0,0,W,H);
+  }
+  if (G.combo>=5 && G.state==='playing'){
+    ctx.save();
+    ctx.font = 'bold 15px Verdana'; ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffd94a'; ctx.shadowColor = '#ff9f00'; ctx.shadowBlur = 10;
+    ctx.fillText('COMBO ×'+G.combo, W-12, H-120);
+    ctx.restore();
+  }
+}
+
+/* ---------- loop ---------- */
+let lastT = performance.now();
+function loop(now){
+  let dt = (now - lastT)/1000; lastT = now;
+  dt = Math.min(dt, 0.05);
+  if (G.state==='playing' || G.state==='menu') update(dt);
+  else { G.time += dt; }
+  draw();
+  requestAnimationFrame(loop);
+}
+showMenu();
+updateHud();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

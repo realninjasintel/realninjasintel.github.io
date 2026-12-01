@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:" />
+<link rel="icon" href="data:," />
+<title>Deep Blue — Fish Shooting</title>
+<style>
+:root{
+  --ink:#eaf7ff; --dim:#9fc6dd; --cyan:#22e6ff; --mag:#ff3df0; --lime:#b6ff2e; --yel:#ffe93d;
+  --panel:rgba(3,14,26,.92); --pill:rgba(3,16,30,.72); --line:rgba(34,230,255,.45);
+}
+*{box-sizing:border-box} html,body{height:100%}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:#02040a;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));overflow:auto;background:radial-gradient(120% 90% at 50% 0%,#071a2a 0%,#030812 70%,#01030a 100%)}
+.screen.on{display:flex}
+.logo{font-weight:900;letter-spacing:.14em;font-size:clamp(30px,7vw,56px);color:#fff;text-shadow:0 0 8px var(--cyan),0 0 26px var(--cyan),0 0 60px rgba(34,230,255,.6)}
+.logo span{color:var(--mag);text-shadow:0 0 8px var(--mag),0 0 26px var(--mag)}
+.sub{color:var(--dim);letter-spacing:.22em;font-size:clamp(10px,2.4vw,13px);margin-top:4px;text-transform:uppercase}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 0 24px rgba(34,230,255,.25),inset 0 0 30px rgba(34,230,255,.06);padding:clamp(16px,3.4vw,28px);width:min(94vw,430px);margin-top:22px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);color:var(--dim);font-weight:800;letter-spacing:.08em}
+.tab.on{color:#02131c;background:var(--cyan);box-shadow:0 0 16px rgba(34,230,255,.7)}
+label{display:block;font-size:12px;letter-spacing:.12em;color:var(--dim);margin:12px 0 5px;text-transform:uppercase}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(159,198,221,.4);background:rgba(255,255,255,.06);color:#fff;font-size:16px;outline:none}
+input:focus{border-color:var(--cyan);box-shadow:0 0 10px rgba(34,230,255,.5)}
+.err{min-height:20px;color:#ff7d9c;font-size:14px;margin-top:10px}
+.bigbtn{width:100%;margin-top:14px;padding:13px;border-radius:12px;background:linear-gradient(90deg,var(--cyan),#2ea8ff);color:#02131c;font-weight:900;letter-spacing:.1em;box-shadow:0 0 18px rgba(34,230,255,.55)}
+.bigbtn.mag{background:linear-gradient(90deg,var(--mag),#ff7a3d);color:#1c0214;box-shadow:0 0 18px rgba(255,61,240,.5)}
+.link{display:block;margin:14px auto 0;color:var(--dim);text-decoration:underline;font-size:14px}
+.foot{margin-top:16px;color:#6f96ad;font-size:12px;text-align:center;max-width:420px;line-height:1.5}
+/* POS */
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:min(96vw,880px);margin-top:20px}
+.pack{position:relative;background:var(--panel);border:1px solid rgba(159,198,221,.35);border-radius:16px;padding:16px 12px;text-align:center;cursor:pointer}
+.pack:hover,.pack.sel{border-color:var(--yel);box-shadow:0 0 18px rgba(255,233,61,.45)}
+.pack .price{font-size:24px;font-weight:900;color:#fff}
+.pack .name{color:var(--cyan);font-weight:800;letter-spacing:.06em;margin-top:2px}
+.pack .cred{font-size:20px;font-weight:900;color:var(--lime);margin-top:8px;text-shadow:0 0 10px rgba(182,255,46,.6)}
+.pack .bonus{color:var(--yel);font-weight:800;font-size:13px;margin-top:2px}
+.pack .tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--mag);color:#fff;font-size:11px;font-weight:900;padding:3px 10px;border-radius:99px;letter-spacing:.08em;box-shadow:0 0 12px rgba(255,61,240,.7);white-space:nowrap}
+.wide{width:min(96vw,880px)}
+.rowline{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(159,198,221,.25);font-size:15px}
+.txid{font-family:ui-monospace,monospace;color:var(--yel);word-break:break-all}
+/* Game */
+#gameWrap{position:fixed;inset:0;display:none;background:#030812}
+#gameWrap.on{display:block}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pill{position:absolute;display:flex;align-items:center;gap:6px;background:var(--pill);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:clamp(12px,2.6vw,15px);font-weight:800;color:var(--ink);backdrop-filter:blur(3px);z-index:5;white-space:nowrap}
+#tlPills{top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left))}
+#poolPill{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:var(--yel);border-color:rgba(255,233,61,.5)}
+#trBtns{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));display:flex;gap:6px;z-index:5}
+.icobtn{width:clamp(32px,7vw,40px);height:clamp(32px,7vw,40px);border-radius:50%;background:var(--pill);border:1px solid var(--line);color:var(--ink);font-size:clamp(14px,3.4vw,18px);display:flex;align-items:center;justify-content:center}
+.icobtn.on{border-color:var(--lime);color:var(--lime);box-shadow:0 0 10px rgba(182,255,46,.6)}
+#bottomBar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:5}
+#bottomBar .pill{position:static}
+@media (max-width:620px){ #poolPill{top:calc(52px + env(safe-area-inset-top))} #tlPills{max-width:46vw} }
+#weaponBtn{border-color:rgba(255,61,240,.6);color:#fff;min-width:132px;justify-content:center}
+#betPill button{width:26px;height:26px;border-radius:50%;background:rgba(34,230,255,.18);color:var(--cyan);font-weight:900;font-size:17px;line-height:1}
+#banner{position:absolute;top:16%;left:50%;transform:translateX(-50%);font-size:clamp(20px,5.4vw,40px);font-weight:900;letter-spacing:.12em;color:#fff;text-shadow:0 0 10px var(--mag),0 0 34px var(--mag);opacity:0;transition:opacity .25s;pointer-events:none;z-index:6;text-align:center;white-space:nowrap}
+#ticker{position:absolute;left:calc(8px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));color:var(--dim);font-size:clamp(10px,2.4vw,13px);z-index:5;text-shadow:0 1px 3px #000;max-width:44vw}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(1,4,10,.78);z-index:20;padding:14px}
+.overlay.on{display:flex}
+.overlay .card{margin-top:0;max-height:92dvh;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px} td{padding:4px 2px;border-bottom:1px solid rgba(159,198,221,.15)} td:last-child{text-align:right;color:var(--yel);font-weight:800}
+h3{color:var(--cyan);letter-spacing:.1em;margin:14px 0 6px;font-size:14px}
+</style>
+</head>
+<body>
+<!-- AUTH SCREEN -->
+<div class="screen on" id="authScreen">
+  <div class="logo">DEEP <span>BLUE</span></div>
+  <div class="sub">Fish Shooting · Real Ninjas Intelligence</div>
+  <div class="card">
+    <div class="tabs">
+      <button class="tab on" id="tabLogin">LOGIN</button>
+      <button class="tab" id="tabCreate">CREATE ACCOUNT</button>
+    </div>
+    <div id="createFields" style="display:none">
+      <label for="cUser">Username</label><input id="cUser" autocomplete="username" maxlength="20" />
+      <label for="cEmail">Email</label><input id="cEmail" type="email" autocomplete="email" maxlength="60" />
+    </div>
+    <div id="loginFields">
+      <label for="lUser">Username or email</label><input id="lUser" autocomplete="username" maxlength="60" />
+    </div>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" maxlength="64" />
+    <div id="confirmField" style="display:none">
+      <label for="pw2">Confirm password</label><input id="pw2" type="password" autocomplete="new-password" maxlength="64" />
+    </div>
+    <div class="err" id="authErr"></div>
+    <button class="bigbtn" id="authGo">ENTER</button>
+    <button class="link" id="guestBtn">Continue as guest</button>
+  </div>
+  <div class="foot">Accounts are stored on this device only. Passwords are saved only as salted SHA-256 hashes — never in plain text. The live version uses secure server accounts.</div>
+</div>
+
+<!-- POS / STORE SCREEN -->
+<div class="screen" id="storeScreen">
+  <div class="logo" style="font-size:clamp(24px,5.4vw,40px)">GET <span>CREDITS</span></div>
+  <div class="sub" id="storeUser"></div>
+  <div class="sub" id="storeBal" style="color:var(--lime);letter-spacing:.1em"></div>
+  <div class="packs" id="packs"></div>
+  <div class="wide" style="text-align:center;margin-top:18px">
+    <button class="link" id="freeBtn">Start free with 500 credits</button>
+    <button class="link" id="enterBtn">Enter Table →</button>
+    <button class="link" id="storeLogout">Log out</button>
+  </div>
+  <div class="foot">Demo checkout — no real payment is collected in this build. The live version connects a payment processor server-side. Market basis: Fire Kirin runs credits through distributor wallets (Add Score / Redeem) with first-deposit bonuses up to 250%; Orion Stars' minimum buy is $20; sweeps packs run $4.99–$99.99 with bonuses rising per tier.</div>
+</div>
+
+<!-- CHECKOUT OVERLAY -->
+<div class="overlay" id="checkoutOv">
+  <div class="card">
+    <div class="sub" style="margin:0">Checkout</div>
+    <div id="coBody" style="margin-top:10px"></div>
+    <div class="err" id="coErr"></div>
+    <button class="bigbtn mag" id="payBtn">PAY — DEMO CHECKOUT</button>
+    <button class="link" id="coCancel">Cancel</button>
+  </div>
+</div>
+
+<!-- RECEIPT OVERLAY -->
+<div class="overlay" id="receiptOv">
+  <div class="card">
+    <div class="sub" style="margin:0;color:var(--lime)">Payment complete — demo</div>
+    <div id="rcBody" style="margin-top:10px"></div>
+    <button class="bigbtn" id="rcEnter">ENTER TABLE</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="gameWrap">
+  <canvas id="game"></canvas>
+  <div class="pill" id="tlPills"><span>🪙 <b id="balVal">0</b></span><span style="color:var(--dim)" id="userVal"></span></div>
+  <div class="pill" id="poolPill">POOL <b id="poolVal">500</b></div>
+  <div id="trBtns">
+    <button class="icobtn" id="autoBtn" title="Auto-fire">A</button>
+    <button class="icobtn" id="lockBtn" title="Lock-on">◎</button>
+    <button class="icobtn" id="payBtn2" title="Paytable">?</button>
+    <button class="icobtn" id="buyBtn" title="Buy credits">$</button>
+    <button class="icobtn" id="muteBtn" title="Sound">♪</button>
+    <button class="icobtn" id="outBtn" title="Log out">⏻</button>
+  </div>
+  <div id="banner"></div>
+  <div id="ticker"></div>
+  <div id="bottomBar">
+    <button class="pill" id="weaponBtn"></button>
+    <div class="pill" id="betPill"><button id="betMinus">−</button><span>BET <b id="betVal">5</b></span><button id="betPlus">+</button></div>
+  </div>
+</div>
+
+<!-- PAYTABLE OVERLAY -->
+<div class="overlay" id="payOv">
+  <div class="card">
+    <div class="sub" style="margin:0">Paytable</div>
+    <div id="payBody"></div>
+    <button class="bigbtn" id="payClose">CLOSE</button>
+  </div>
+</div>
+
+<!-- IN-GAME STORE OVERLAY -->
+<div class="overlay" id="storeOv">
+  <div class="card" style="width:min(94vw,560px)">
+    <div class="sub" style="margin:0">Buy credits</div>
+    <div class="packs" id="packs2" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));width:100%;margin-top:14px"></div>
+    <button class="link" id="storeClose">Close</button>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================================================================
+   DEEP BLUE v3 — top-down neon fish table
+   OPERATOR CONFIG (unchanged from v2.1):
+   TARGET_RTP=0.97 long-run return; POOL_CUT=0.02 of every shot to
+   the shared jackpot pool; OVERSHOOT_TRIM=0.55 hidden-HP offset so
+   realized return lands on TARGET_RTP (Monte Carlo v2.1: fish
+   ≈0.972, bosses ≈0.970). Hidden HP everywhere — no bars/numbers.
+   ================================================================ */
+const TARGET_RTP = 0.97;
+const POOL_CUT = 0.02;
+const OVERSHOOT_TRIM = 0.55;
+const DMG_FACTOR = TARGET_RTP - POOL_CUT;
+const TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+const randi = (a, b) => Math.floor(rand(a, b + 1));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function angLerp(a, b, t) { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * t; }
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Math.floor(n).toLocaleString("en-US");
+
+/* ---------------- Accounts (LOCAL DEVICE ONLY, demo-grade) ----
+   Record: localStorage "db_accounts_v3" = { usernameLower:
+   { name, email, salt, hash, balance } }. Password stored ONLY as
+   SHA-256(salt + password) hex with a per-user random salt.
+   Session: sessionStorage "db_session_v3" = usernameLower.      */
+const ACC_KEY = "db_accounts_v3", SES_KEY = "db_session_v3";
+function loadAccounts() { try { return JSON.parse(localStorage.getItem(ACC_KEY)) || {}; } catch (e) { return {}; } }
+function saveAccounts(a) { localStorage.setItem(ACC_KEY, JSON.stringify(a)); }
+function getSession() { try { return sessionStorage.getItem(SES_KEY); } catch (e) { return null; } }
+function setSession(u) { try { if (u) sessionStorage.setItem(SES_KEY, u); else sessionStorage.removeItem(SES_KEY); } catch (e) {} }
+async function sha256hex(s) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function newSalt() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a).map((b) => b.toString(16).padStart(2, "0")).join(""); }
+
+let currentUser = null; // {key,name,email,balance,guest}
+function persistBalance() {
+  if (!currentUser || currentUser.guest) return;
+  const accs = loadAccounts(); const rec = accs[currentUser.key];
+  if (rec) { rec.balance = Math.floor(state.coins); saveAccounts(accs); }
+}
+let saveT = 0;
+function queueSave() { const now = performance.now(); if (now - saveT > 1500) { saveT = now; persistBalance(); } }
+
+let authMode = "login";
+function setAuthMode(m) {
+  authMode = m;
+  $("tabLogin").classList.toggle("on", m === "login");
+  $("tabCreate").classList.toggle("on", m === "create");
+  $("createFields").style.display = m === "create" ? "block" : "none";
+  $("confirmField").style.display = m === "create" ? "block" : "none";
+  $("loginFields").style.display = m === "login" ? "block" : "none";
+  $("authErr").textContent = "";
+}
+$("tabLogin").addEventListener("click", () => setAuthMode("login"));
+$("tabCreate").addEventListener("click", () => setAuthMode("create"));
+function authError(msg) { $("authErr").textContent = msg; }
+
+async function doAuth() {
+  authError("");
+  const pw = $("pw").value;
+  if (authMode === "create") {
+    const name = $("cUser").value.trim(), email = $("cEmail").value.trim();
+    if (name.length < 3 || name.length > 20) return authError("Username must be 3–20 characters.");
+    if (!/^[A-Za-z0-9_.-]+$/.test(name)) return authError("Username: letters, numbers, _ . - only.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return authError("Enter a valid email address.");
+    if (pw.length < 6) return authError("Password must be at least 6 characters.");
+    if (pw !== $("pw2").value) return authError("Passwords do not match.");
+    const accs = loadAccounts(); const key = name.toLowerCase();
+    if (accs[key]) return authError("That username is taken — pick another.");
+    for (const k of Object.keys(accs)) if (accs[k].email.toLowerCase() === email.toLowerCase()) return authError("That email already has an account — log in instead.");
+    const salt = newSalt();
+    accs[key] = { name, email, salt, hash: await sha256hex(salt + pw), balance: 0 };
+    saveAccounts(accs);
+    currentUser = { key, name, email, balance: 0, guest: false };
+    setSession(key);
+    enterStore();
+  } else {
+    const idf = $("lUser").value.trim().toLowerCase();
+    if (!idf) return authError("Enter your username or email.");
+    if (!pw) return authError("Enter your password.");
+    const accs = loadAccounts();
+    let key = accs[idf] ? idf : null;
+    if (!key) for (const k of Object.keys(accs)) if (accs[k].email.toLowerCase() === idf) { key = k; break; }
+    if (!key) return authError("No account found for that username or email.");
+    const rec = accs[key];
+    const h = await sha256hex(rec.salt + pw);
+    if (h !== rec.hash) return authError("Wrong password — try again.");
+    currentUser = { key, name: rec.name, email: rec.email, balance: rec.balance || 0, guest: false };
+    setSession(key);
+    enterStore();
+  }
+}
+$("authGo").addEventListener("click", doAuth);
+$("guestBtn").addEventListener("click", () => {
+  currentUser = { key: null, name: "Guest", email: "", balance: 0, guest: true };
+  setSession(null);
+  enterStore();
+});
+function logout() {
+  persistBalance();
+  currentUser = null; setSession(null);
+  state.boughtIn = false;
+  showScreen("authScreen");
+}
+$("outBtn").addEventListener("click", logout);
+$("storeLogout").addEventListener("click", logout);
+
+/* ---------------- Screens ---------------- */
+function showScreen(id) {
+  for (const s of ["authScreen", "storeScreen"]) $(s).classList.toggle("on", s === id);
+  $("gameWrap").classList.toggle("on", id === "game");
+  if (id === "game") { resize(); }
+}
+function enterStore() {
+  state.coins = currentUser ? currentUser.balance : 0;
+  $("storeUser").textContent = currentUser ? ("PLAYER: " + currentUser.name) : "";
+  refreshStoreBal();
+  showScreen("storeScreen");
+}
+function refreshStoreBal() { $("storeBal").textContent = "BALANCE: " + fmt(state.coins) + " CREDITS"; }
+
+/* ---------------- POS — buy credits ----------------
+   Market basis (public, 2026): Fire Kirin — no in-app cashier,
+   distributor wallet + Add Score/Redeem, first-deposit bonuses
+   up to 250% (fire-kirin.org); Orion Stars — min buy $20 via
+   distributors (TheGameHaus); UltraPanda — $5–$50 bonuses +
+   matches (SlotsGamesReview); sweeps packs $4.99–$99.99, bonus
+   rising per tier (RG.org). DEMO checkout: no real payment.   */
+const PACKS = [
+  { name: "Starter School", price: 4.99, base: 500, bonusPct: 10 },
+  { name: "Reef Pack", price: 9.99, base: 1000, bonusPct: 20, tag: "POPULAR" },
+  { name: "Deep Hunter", price: 19.99, base: 2000, bonusPct: 35 },
+  { name: "Neon Abyss", price: 29.99, base: 3000, bonusPct: 40 },
+  { name: "Abyss Vault", price: 49.99, base: 5000, bonusPct: 50 },
+  { name: "Leviathan Vault", price: 99.99, base: 10000, bonusPct: 100, tag: "BEST VALUE" },
+];
+let pendingPack = null, lastTx = null;
+function packTotal(p) { return p.base + Math.round(p.base * p.bonusPct / 100); }
+function buildPacks(el) {
+  el.textContent = "";
+  for (const p of PACKS) {
+    const d = document.createElement("div"); d.className = "pack";
+    if (p.tag) { const t = document.createElement("div"); t.className = "tag"; t.textContent = p.tag; d.appendChild(t); }
+    const pr = document.createElement("div"); pr.className = "price"; pr.textContent = "$" + p.price.toFixed(2); d.appendChild(pr);
+    const nm = document.createElement("div"); nm.className = "name"; nm.textContent = p.name; d.appendChild(nm);
+    const cr = document.createElement("div"); cr.className = "cred"; cr.textContent = fmt(packTotal(p)) + " credits"; d.appendChild(cr);
+    const bo = document.createElement("div"); bo.className = "bonus"; bo.textContent = fmt(p.base) + " + " + p.bonusPct + "% BONUS"; d.appendChild(bo);
+    d.addEventListener("click", () => openCheckout(p));
+    el.appendChild(d);
+  }
+}
+buildPacks($("packs")); buildPacks($("packs2"));
+function row(parent, a, b, cls) { const r = document.createElement("div"); r.className = "rowline"; const s1 = document.createElement("span"); s1.textContent = a; const s2 = document.createElement("span"); if (cls) s2.className = cls; s2.textContent = b; r.appendChild(s1); r.appendChild(s2); parent.appendChild(r); }
+function openCheckout(p) {
+  pendingPack = p;
+  const body = $("coBody"); body.textContent = "";
+  row(body, "Pack", p.name);
+  row(body, "Price", "$" + p.price.toFixed(2));
+  row(body, "Base credits", fmt(p.base));
+  row(body, "Bonus credits (" + p.bonusPct + "%)", "+" + fmt(Math.round(p.base * p.bonusPct / 100)));
+  row(body, "TOTAL CREDITS", fmt(packTotal(p)));
+  row(body, "Payment", "DEMO — no real payment collected");
+  $("coErr").textContent = "";
+  $("checkoutOv").classList.add("on");
+}
+$("coCancel").addEventListener("click", () => $("checkoutOv").classList.remove("on"));
+$("payBtn").addEventListener("click", () => {
+  if (!pendingPack) return;
+  const p = pendingPack, total = packTotal(p);
+  state.coins += total;
+  if (currentUser) currentUser.balance = Math.floor(state.coins);
+  persistBalance(); refreshStoreBal(); refreshHUD();
+  lastTx = "DB-" + Date.now().toString(36).toUpperCase() + "-" + Math.floor(rand(1000, 9999));
+  const body = $("rcBody"); body.textContent = "";
+  row(body, "Transaction ID", lastTx, "txid");
+  row(body, "Pack", p.name + " — $" + p.price.toFixed(2));
+  row(body, "Credits added", "+" + fmt(total));
+  row(body, "New balance", fmt(state.coins) + " credits");
+  $("checkoutOv").classList.remove("on");
+  $("receiptOv").classList.add("on");
+});
+$("rcEnter").addEventListener("click", () => { $("receiptOv").classList.remove("on"); $("storeOv").classList.remove("on"); enterGame(); });
+$("freeBtn").addEventListener("click", () => {
+  if (state.coins <= 0) { state.coins += 500; if (currentUser) currentUser.balance = Math.floor(state.coins); persistBalance(); }
+  refreshStoreBal(); enterGame();
+});
+$("enterBtn").addEventListener("click", () => {
+  if (state.coins <= 0) { $("storeBal").textContent = "BALANCE: 0 — pick a pack above, or start free with 500 credits."; return; }
+  enterGame();
+});
+$("buyBtn").addEventListener("click", () => $("storeOv").classList.add("on"));
+$("storeClose").addEventListener("click", () => $("storeOv").classList.remove("on"));
+
+/* ================================================================
+   GAME CORE
+   ================================================================ */
+const canvas = $("game"), ctx = canvas.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+const BETS = [1, 2, 5, 10, 20, 50];
+const state = {
+  coins: 0, betIdx: 2, weapon: "bullet", time: 0, shake: 0, pool: 500,
+  bossTimer: 20, bannerTimer: 0, freezeT: 0, freezeCd: 0, auto: false,
+  lockOn: false, locked: null, crabTimer: rand(35, 60), laserTick: 0,
+  beam: null, fxBeam: null, barrage: null, burst: null, boughtIn: false,
+  quality: "High",
+};
+const WEAPON_ORDER = ["bullet", "volt", "laser", "net", "torpedo", "freeze", "drill"];
+const WEAPONS = {
+  bullet: { name: "Bullets", icon: "🔫", cost: 1 },
+  volt: { name: "Volt Arc", icon: "⚡", cost: 5 },
+  laser: { name: "Laser", icon: "🔆", cost: 2 },
+  net: { name: "Net", icon: "🕸", cost: 3 },
+  torpedo: { name: "Torpedo", icon: "🚀", cost: 4 },
+  freeze: { name: "Freeze", icon: "❄", cost: 8 },
+  drill: { name: "Drill", icon: "🌀", cost: 6 },
+};
+const bet = () => BETS[state.betIdx];
+const fishes = [], bullets = [], particles = [], floaters = [], nets = [];
+let boss = null;
+
+/* ---------------- Audio (tiny synth, no assets) ---------------- */
+let audioCtx = null, muted = false;
+function ensureAudio() { if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; } } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); }
+function blip(f, d, type, v, slide) { if (!audioCtx || muted) return; const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = type || "square"; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + d + 0.02); }
+const sndShoot = () => blip(880, 0.07, "square", 0.04, 320);
+const sndCatch = () => { blip(660, 0.1, "triangle", 0.08); setTimeout(() => blip(990, 0.12, "triangle", 0.08), 55); setTimeout(() => blip(1320, 0.16, "triangle", 0.07), 110); };
+const sndWarn = () => { blip(196, 0.3, "sawtooth", 0.09); setTimeout(() => blip(196, 0.3, "sawtooth", 0.09), 340); };
+const sndVolt = () => blip(1500, 0.16, "sawtooth", 0.06, 140);
+
+/* ================================================================
+   TOP-DOWN SPRITES — pre-rendered offscreen, 4 swim frames each.
+   Dorsal view: head +x, two eyes, tail BEHIND sweeping, pectoral
+   fins L/R flapping, spine highlight, neon rim glow.
+   ================================================================ */
+const SS = 2; // supersample
+const SPECIES = {
+  clown:    { mult: 2,  r: 15, speed: [46, 66],  weight: 20, body: "#ff7a1a", belly: "#ffd9a8", rim: "#22e6ff", pattern: "stripes", pc: "#ffffff" },
+  fry:      { mult: 2,  r: 10, speed: [60, 85],  weight: 14, body: "#ffc93c", belly: "#fff3b0", rim: "#ffe93d", pattern: "none" },
+  tang:     { mult: 3,  r: 16, speed: [55, 78],  weight: 16, body: "#2255ff", belly: "#7ab8ff", rim: "#22e6ff", pattern: "tail", pc: "#ffe93d" },
+  angel:    { mult: 5,  r: 19, speed: [40, 58],  weight: 12, body: "#cfd8e6", belly: "#ffffff", rim: "#ffe93d", pattern: "bands", pc: "#222" },
+  puffer:   { mult: 6,  r: 18, speed: [30, 44],  weight: 9,  body: "#7ac74f", belly: "#dff0b0", rim: "#b6ff2e", pattern: "spots", pc: "#2d5a1b", round: 0.75 },
+  seahorse: { mult: 8,  r: 15, speed: [24, 36],  weight: 7,  body: "#ff5da2", belly: "#ffc2da", rim: "#ff3df0", pattern: "rings", pc: "#ff3df0", special: "seahorse" },
+  jelly:    { mult: 8,  r: 19, speed: [20, 30],  weight: 6,  body: "#c77dff", belly: "#eecbff", rim: "#ff3df0", pattern: "dots", pc: "#ffffff", special: "jelly" },
+  crab:     { mult: 10, r: 16, speed: [26, 38],  weight: 5,  body: "#e63946", belly: "#ffb3ab", rim: "#ff7a3d", pattern: "armor", pc: "#7a0f18", special: "crab" },
+  fortune:  { mult: 10, r: 17, speed: [26, 38],  weight: 0,  body: "#ffb703", belly: "#ffe9ad", rim: "#ffe93d", pattern: "armor", pc: "#b3001b", special: "crab", glow: true },
+  sword:    { mult: 12, r: 24, speed: [88, 115], weight: 5,  body: "#3a6ea5", belly: "#a8c8e8", rim: "#22e6ff", pattern: "none", bill: true },
+  turtle:   { mult: 15, r: 27, speed: [24, 36],  weight: 5,  body: "#2e8b6e", belly: "#8fd0a8", rim: "#b6ff2e", pattern: "shell", pc: "#14402f", special: "turtle" },
+  shark:    { mult: 25, r: 38, speed: [48, 64],  weight: 3,  body: "#5b7186", belly: "#b9c9d6", rim: "#22e6ff", pattern: "gills", pc: "#33424f" },
+  gold:     { mult: 50, r: 14, speed: [105, 135], weight: 1.6, body: "#ffd700", belly: "#fff6bf", rim: "#ffe93d", pattern: "dots", pc: "#ffffff", glow: true },
+};
+const FISH_KEYS = Object.keys(SPECIES).filter((k) => k !== "fortune");
+const TOTAL_W = FISH_KEYS.reduce((s, k) => s + SPECIES[k].weight, 0);
+function pickType() { let r = Math.random() * TOTAL_W; for (const k of FISH_KEYS) { r -= SPECIES[k].weight; if (r <= 0) return k; } return "clown"; }
+
+// Deterministic seeded RNG (mulberry32) for skin patterns: same seed every
+// frame, so a species' spots/dots stay fixed to its body while it swims.
+function mulberry32(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function speciesSeed(def) { const s = def.body + "|" + def.pattern + "|" + def.r; let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+function fishSprite(def, frame) {
+  const r = def.r, L = r * 2.6, Bd = r * (def.round ? 2.1 : 1.5);
+  const pad = r * 1.1, w = Math.ceil((L + pad * 2) * SS), h = Math.ceil((Bd + pad * 2) * SS);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"); g.scale(SS, SS); g.translate(pad + L / 2, pad + Bd / 2);
+  const sway = Math.sin(frame * Math.PI / 2) * 0.5;         // tail sweep -0.5..0.5
+  const flap = 0.55 + 0.45 * Math.sin(frame * Math.PI / 2 + 1.2); // fin flap 0.1..1
+  const hx = L / 2, tx = -L / 2;
+  g.lineJoin = "round";
+  // tail fin (behind, sweeping)
+  g.save(); g.translate(tx + r * 0.28, 0); g.rotate(sway * 0.55);
+  g.fillStyle = def.body; g.globalAlpha = 0.92; g.shadowColor = def.rim; g.shadowBlur = 6;
+  g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-r * 0.95, -r * 0.72, -r * 1.05, -r * 0.28); g.quadraticCurveTo(-r * 0.72, 0, -r * 1.05, r * 0.28); g.quadraticCurveTo(-r * 0.95, r * 0.72, 0, 0); g.fill(); g.restore();
+  // pectoral fins L/R
+  for (const s of [-1, 1]) {
+    g.save(); g.translate(L * 0.16, s * Bd * 0.36); g.rotate(s * (0.5 + flap * 0.45));
+    g.fillStyle = def.belly; g.globalAlpha = 0.9; g.shadowColor = def.rim; g.shadowBlur = 5;
+    g.beginPath(); g.ellipse(-r * 0.18, s * r * 0.30, r * 0.52, r * 0.20, s * 0.5, 0, TAU); g.fill(); g.restore();
+  }
+  g.globalAlpha = 1;
+  // body (teardrop: wide at shoulders, point at tail)
+  const grad = g.createLinearGradient(0, -Bd / 2, 0, Bd / 2);
+  grad.addColorStop(0, def.body); grad.addColorStop(0.5, def.belly); grad.addColorStop(1, def.body);
+  g.fillStyle = grad; g.shadowColor = def.rim; g.shadowBlur = def.glow ? 16 : 8;
+  g.beginPath();
+  g.moveTo(hx, 0);
+  g.bezierCurveTo(hx - L * 0.25, -Bd / 2, tx + L * 0.3, -Bd * 0.42, tx, 0);
+  g.bezierCurveTo(tx + L * 0.3, Bd * 0.42, hx - L * 0.25, Bd / 2, hx, 0);
+  g.fill();
+  g.shadowBlur = 0; g.strokeStyle = def.rim; g.globalAlpha = 0.85; g.lineWidth = 1.6; g.stroke(); g.globalAlpha = 1;
+  // pattern clipped to body
+  g.save(); g.clip();
+  if (def.pattern === "stripes" || def.pattern === "bands") { g.fillStyle = def.pc; g.globalAlpha = def.pattern === "stripes" ? 0.9 : 0.5; for (let i = 0; i < 3; i++) { const x = hx - L * (0.22 + i * 0.24); g.fillRect(x - r * 0.13, -Bd / 2, r * 0.26, Bd); } g.globalAlpha = 1; }
+  if (def.pattern === "spots" || def.pattern === "dots") { const srand = mulberry32(speciesSeed(def)); const srandRange = (a, b) => a + srand() * (b - a); g.fillStyle = def.pc; for (let i = 0; i < 9; i++) { const x = srandRange(-L * 0.4, L * 0.38), y = srandRange(-Bd * 0.32, Bd * 0.32); g.beginPath(); g.arc(x, y, r * (def.pattern === "dots" ? 0.09 : 0.14), 0, TAU); g.fill(); } if (def.pattern === "dots") { g.shadowColor = def.pc; g.shadowBlur = 8; } }
+  if (def.pattern === "armor" || def.pattern === "shell") { g.strokeStyle = def.pc; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(hx - L * (0.1 + i * 0.2), 0, Bd * (0.42 - i * 0.05), -1.1, 1.1); g.stroke(); } }
+  if (def.pattern === "rings") { g.strokeStyle = def.pc; g.lineWidth = 1.6; for (let i = 0; i < 5; i++) { const x = hx - L * (0.12 + i * 0.17); g.beginPath(); g.moveTo(x, -Bd * 0.42); g.lineTo(x, Bd * 0.42); g.stroke(); } }
+  if (def.pattern === "gills") { g.strokeStyle = def.pc; g.lineWidth = 2; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(hx - L * 0.16 - i * r * 0.16, 0, Bd * 0.34, -1, 1); g.stroke(); } }
+  if (def.pattern === "tail") { g.fillStyle = def.pc; g.beginPath(); g.ellipse(tx + r * 0.3, 0, r * 0.5, Bd * 0.42, 0, 0, TAU); g.fill(); }
+  // spine highlight + dorsal fin
+  const sg = g.createLinearGradient(tx, 0, hx, 0); sg.addColorStop(0, "rgba(255,255,255,0)"); sg.addColorStop(0.55, "rgba(255,255,255,.5)"); sg.addColorStop(1, "rgba(255,255,255,.12)");
+  g.fillStyle = sg; g.fillRect(tx, -1.6, L, 3.2);
+  g.fillStyle = def.body; g.beginPath(); g.ellipse(-L * 0.02, 0, r * 0.34, r * 0.13, 0, 0, TAU); g.fill();
+  g.restore();
+  // bill (swordfish)
+  if (def.bill) { g.strokeStyle = def.belly; g.lineWidth = 3; g.beginPath(); g.moveTo(hx - 2, 0); g.lineTo(hx + r * 1.15, 0); g.stroke(); }
+  // eyes (two, visible from above)
+  for (const s of [-1, 1]) { g.fillStyle = "#06121c"; g.beginPath(); g.arc(hx - r * 0.34, s * Bd * 0.27, r * 0.11, 0, TAU); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(hx - r * 0.30, s * Bd * 0.27 - 1, r * 0.04, 0, TAU); g.fill(); }
+  c._hw = (L / 2 + pad); c._hh = (Bd / 2 + pad);
+  return c;
+}
+function specialSprite(def, frame) {
+  const r = def.r, S = Math.ceil(r * 5.4 * SS), c = document.createElement("canvas"); c.width = S; c.height = S;
+  const g = c.getContext("2d"); g.scale(SS, SS); g.translate(r * 2.7, r * 2.7); g.lineJoin = "round";
+  const ph = frame * Math.PI / 2;
+  if (def.special === "crab" || def.special === "turtle") {
+    if (def.special === "turtle") {
+      // flippers flapping
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) { g.save(); g.translate(sx * r * 0.86, sy * r * 0.7); g.rotate(sx * sy * (0.3 + 0.25 * Math.sin(ph))); g.fillStyle = def.belly; g.beginPath(); g.ellipse(0, 0, r * 0.42, r * 0.2, sx * 0.6, 0, TAU); g.fill(); g.restore(); }
+      // head
+      g.fillStyle = def.belly; g.beginPath(); g.arc(r * 1.06, 0, r * 0.30, 0, TAU); g.fill();
+      // shell
+      const gr = g.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.2, 0, 0, r * 1.05); gr.addColorStop(0, def.belly); gr.addColorStop(1, def.body);
+      g.fillStyle = gr; g.shadowColor = def.rim; g.shadowBlur = 10; g.beginPath(); g.ellipse(0, 0, r * 1.02, r * 0.86, 0, 0, TAU); g.fill(); g.shadowBlur = 0;
+      g.strokeStyle = def.pc; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 0, r * 0.66, r * 0.52, 0, 0, TAU); g.stroke();
+      for (let i = 0; i < 6; i++) { const a = i * TAU / 6; g.beginPath(); g.moveTo(Math.cos(a) * r * 0.66, Math.sin(a) * r * 0.52); g.lineTo(Math.cos(a) * r * 1.0, Math.sin(a) * r * 0.84); g.stroke(); }
+    } else {
+      // crab: 3 legs/side stepping + 2 claws
+      g.strokeStyle = def.body; g.lineWidth = r * 0.16; g.lineCap = "round";
+      for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const bx = (i - 1) * r * 0.5, step = Math.sin(ph + i * 1.1 + (s > 0 ? 1.5 : 0)) * r * 0.16; g.beginPath(); g.moveTo(bx, s * r * 0.6); g.lineTo(bx - r * 0.3 + step, s * r * 1.15); g.lineTo(bx - r * 0.15 + step * 1.6, s * r * 1.5); g.stroke(); }
+      for (const s of [-1, 1]) { g.save(); g.translate(r * 0.78, s * r * 0.55); g.rotate(s * 0.5); g.fillStyle = def.body; g.shadowColor = def.rim; g.shadowBlur = def.glow ? 14 : 6; g.beginPath(); g.ellipse(0, 0, r * 0.42, r * 0.28, 0, 0, TAU); g.fill(); g.fillStyle = "#2b060b"; g.beginPath(); g.moveTo(r * 0.1, 0); g.lineTo(r * 0.48, -r * 0.1); g.lineTo(r * 0.48, r * 0.1); g.closePath(); g.fill(); g.restore(); }
+      const gr = g.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.15, 0, 0, r); gr.addColorStop(0, def.belly); gr.addColorStop(1, def.body);
+      g.fillStyle = gr; g.shadowColor = def.rim; g.shadowBlur = def.glow ? 16 : 8; g.beginPath(); g.ellipse(0, 0, r * 0.95, r * 0.78, 0, 0, TAU); g.fill(); g.shadowBlur = 0;
+      g.strokeStyle = def.pc; g.lineWidth = 1.8; for (let i = -1; i <= 1; i++) { g.beginPath(); g.arc(i * r * 0.4, 0, r * 0.3, -1.1, 1.1); g.stroke(); }
+      for (const s of [-1, 1]) { g.fillStyle = "#16060a"; g.beginPath(); g.arc(r * 0.55, s * r * 0.3, r * 0.1, 0, TAU); g.fill(); }
+    }
+  } else if (def.special === "jelly") {
+    // dome from above + trailing tentacle dots pulsing
+    const pulse = 1 + 0.10 * Math.sin(ph);
+    for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + ph * 0.12; g.fillStyle = def.rim; g.globalAlpha = 0.55; g.beginPath(); g.arc(Math.cos(a) * r * 1.05 * pulse, Math.sin(a) * r * 1.05 * pulse, r * 0.09, 0, TAU); g.fill(); }
+    g.globalAlpha = 1;
+    const gr = g.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.1, 0, 0, r * pulse); gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.45, def.belly); gr.addColorStop(1, def.body);
+    g.fillStyle = gr; g.shadowColor = def.rim; g.shadowBlur = 16; g.beginPath(); g.arc(0, 0, r * 0.95 * pulse, 0, TAU); g.fill(); g.shadowBlur = 0;
+    g.fillStyle = def.body; for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + 0.5; g.beginPath(); g.arc(Math.cos(a) * r * 0.4, Math.sin(a) * r * 0.4, r * 0.13, 0, TAU); g.fill(); }
+  } else { // seahorse, curled top-down
+    g.strokeStyle = def.body; g.lineWidth = r * 0.52; g.lineCap = "round"; g.shadowColor = def.rim; g.shadowBlur = 10;
+    g.beginPath(); g.arc(0, 0, r * 0.62, ph * 0.05, ph * 0.05 + 4.4); g.stroke(); g.shadowBlur = 0;
+    g.fillStyle = def.belly; g.beginPath(); g.arc(Math.cos(4.4) * r * 0.62, Math.sin(4.4) * r * 0.62 - r * 0.5, r * 0.34, 0, TAU); g.fill();
+    g.fillStyle = "#16060f"; g.beginPath(); g.arc(Math.cos(4.4) * r * 0.62 + r * 0.1, Math.sin(4.4) * r * 0.62 - r * 0.58, r * 0.09, 0, TAU); g.fill();
+    g.strokeStyle = def.pc; g.lineWidth = 1.6; for (let i = 0; i < 4; i++) { const a = 0.6 + i * 1.0; g.beginPath(); g.moveTo(Math.cos(a) * r * 0.4, Math.sin(a) * r * 0.4); g.lineTo(Math.cos(a) * r * 0.85, Math.sin(a) * r * 0.85); g.stroke(); }
+  }
+  c._hw = r * 2.7; c._hh = r * 2.7;
+  return c;
+}
+const SPRITES = {};
+for (const k of Object.keys(SPECIES)) { const d = SPECIES[k]; SPRITES[k] = []; for (let f = 0; f < 4; f++) SPRITES[k].push(d.special ? specialSprite(d, f) : fishSprite(d, f)); }
+
+/* ---------------- Background (top-down reef, pre-rendered) ---------------- */
+let bgCanvas = null;
+function buildBackground() {
+  bgCanvas = document.createElement("canvas"); bgCanvas.width = Math.max(2, Math.floor(W * DPR)); bgCanvas.height = Math.max(2, Math.floor(H * DPR));
+  const b = bgCanvas.getContext("2d"); b.scale(DPR, DPR);
+  const g0 = b.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, "#071a2a"); g0.addColorStop(0.55, "#04101e"); g0.addColorStop(1, "#030812");
+  b.fillStyle = g0; b.fillRect(0, 0, W, H);
+  // neon grid
+  b.strokeStyle = "rgba(34,230,255,0.07)"; b.lineWidth = 1;
+  for (let x = 0; x < W; x += 56) { b.beginPath(); b.moveTo(x, 0); b.lineTo(x, H); b.stroke(); }
+  for (let y = 0; y < H; y += 56) { b.beginPath(); b.moveTo(0, y); b.lineTo(W, y); b.stroke(); }
+  // sandy patches
+  for (let i = 0; i < 7; i++) { const x = rand(0, W), y = rand(H * 0.55, H), r = rand(50, 130); const rg = b.createRadialGradient(x, y, 4, x, y, r); rg.addColorStop(0, "rgba(64,52,26,0.5)"); rg.addColorStop(1, "rgba(64,52,26,0)"); b.fillStyle = rg; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }
+  // rocks
+  for (let i = 0; i < 12; i++) { const x = rand(20, W - 20), y = rand(20, H - 20), r = rand(8, 26); b.fillStyle = "#0d2136"; b.strokeStyle = "rgba(120,200,255,0.25)"; b.beginPath(); b.ellipse(x, y, r, r * 0.7, rand(0, 3), 0, TAU); b.fill(); b.stroke(); }
+  // neon coral / anemone clusters (top-down rosettes)
+  const cols = ["#ff3df0", "#22e6ff", "#b6ff2e", "#ff7a3d", "#ffe93d"];
+  for (let i = 0; i < 26; i++) {
+    const x = rand(24, W - 24), y = rand(24, H - 24), col = cols[i % cols.length], n = randi(5, 9);
+    b.strokeStyle = col; b.globalAlpha = 0.5; b.lineWidth = 2; b.shadowColor = col; b.shadowBlur = 7;
+    for (let j = 0; j < n; j++) { const a = j * TAU / n + rand(-0.2, 0.2), l = rand(7, 17); b.beginPath(); b.moveTo(x, y); b.quadraticCurveTo(x + Math.cos(a) * l * 0.6, y + Math.sin(a) * l * 0.6 - 2, x + Math.cos(a) * l, y + Math.sin(a) * l); b.stroke(); }
+    b.globalAlpha = 1; b.fillStyle = col; b.beginPath(); b.arc(x, y, 2.6, 0, TAU); b.fill(); b.shadowBlur = 0;
+  }
+  // treasure chest from above (corner)
+  b.save(); b.translate(W - 74, H - 52); b.rotate(-0.25);
+  b.fillStyle = "#4a2f10"; b.strokeStyle = "#ffe93d"; b.lineWidth = 2; b.shadowColor = "#ffe93d"; b.shadowBlur = 8;
+  b.fillRect(-26, -16, 52, 32); b.strokeRect(-26, -16, 52, 32); b.beginPath(); b.moveTo(0, -16); b.lineTo(0, 16); b.stroke(); b.shadowBlur = 0;
+  b.fillStyle = "#ffe93d"; b.beginPath(); b.arc(0, 0, 4.5, 0, TAU); b.fill(); b.restore();
+}
+
+/* ---------------- Turrets (6 seats around the table) ---------------- */
+const SEAT_DEFS = [
+  { name: "BOTTOM LEFT", fx: 0.30, fy: 1, edge: "bottom" }, { name: "BOTTOM RIGHT", fx: 0.70, fy: 1, edge: "bottom" },
+  { name: "TOP LEFT", fx: 0.30, fy: 0, edge: "top" }, { name: "TOP RIGHT", fx: 0.70, fy: 0, edge: "top" },
+  { name: "LEFT", fx: 0, fy: 0.5, edge: "left" }, { name: "RIGHT", fx: 1, fy: 0.5, edge: "right" },
+];
+const turrets = SEAT_DEFS.map((d, i) => ({
+  id: i, name: d.name, edge: d.edge, fx: d.fx, fy: d.fy, x: 0, y: 0,
+  angle: -Math.PI / 2, isPlayer: i === 0, coins: i === 0 ? 0 : 1000,
+  cool: rand(0.2, 1), betIdx: 2, target: null, retarget: rand(0.5, 2),
+}));
+let playerSeat = turrets[0];
+function seatBet(t) { return BETS[t.betIdx]; }
+
+/* ---------------- Spawning ---------------- */
+let fishIdSeq = 1;
+function spawnFish(forceType, school) {
+  const type = forceType || pickType(), def = SPECIES[type];
+  const ang = rand(0, TAU), edge = randi(0, 3);
+  let x, y; if (edge === 0) { x = -50; y = rand(40, H - 40); } else if (edge === 1) { x = W + 50; y = rand(40, H - 40); } else if (edge === 2) { x = rand(40, W - 40); y = -50; } else { x = rand(40, W - 40); y = H + 50; }
+  const txp = rand(W * 0.3, W * 0.7), typ = rand(H * 0.3, H * 0.7);
+  const speed = rand(def.speed[0], def.speed[1]);
+  const f = { id: fishIdSeq++, type, def, x, y, angle: Math.atan2(typ - y, txp - x), speed, phase: rand(0, TAU), turn: rand(0.25, 0.6), wobSeed: rand(0, 9), dead: false, flash: 0, dmg: 0, shake: 0, slowT: 0, scale: rand(0.9, 1.15) };
+  if (school) { f.x += school.dx; f.y += school.dy; f.angle = school.angle; f.speed = school.speed; }
+  fishes.push(f); return f;
+}
+function spawnSchool() {
+  const type = Math.random() < 0.6 ? "fry" : "clown", a = rand(0, TAU), sx = Math.random() < 0.5 ? -40 : W + 40, sy = rand(60, H - 60);
+  const base = { angle: Math.atan2(rand(H * 0.35, H * 0.65) - sy, (sx < 0 ? W * 0.7 : W * 0.3) - sx), speed: rand(SPECIES[type].speed[0], SPECIES[type].speed[1]) };
+  for (let i = 0; i < randi(5, 8); i++) spawnFish(type, { dx: (i % 3) * 36 * (sx < 0 ? -1 : 1), dy: (Math.floor(i / 3) - 1) * 32, angle: base.angle, speed: base.speed });
+}
+const BOSS_TYPES = [
+  { kind: "dragon", name: "SEA DRAGON", mult: 160 }, { kind: "kraken", name: "THE KRAKEN", mult: 130 }, { kind: "megalodon", name: "MEGALODON", mult: 110 },
+];
+let bossSeq = 0;
+function spawnBoss() {
+  const def = BOSS_TYPES[bossSeq % BOSS_TYPES.length]; bossSeq++;
+  const fromLeft = Math.random() < 0.5;
+  boss = { kind: def.kind, name: def.name, mult: def.mult, dmg: 0, x: fromLeft ? -170 : W + 170, y: H * rand(0.34, 0.55), vx: (fromLeft ? 1 : -1) * (def.kind === "dragon" ? 44 : def.kind === "kraken" ? 28 : 36), baseY: 0, phase: rand(0, TAU), flash: 0, shake: 0, dead: false, trail: [], dir: fromLeft ? 1 : -1, r: def.kind === "kraken" ? 78 : def.kind === "megalodon" ? 66 : 36 };
+  boss.baseY = boss.y;
+  showBanner(def.name + " AWAKENS", 2.6); sndWarn();
+}
+function bossPoints() {
+  if (!boss) return [];
+  if (boss.kind === "dragon") { const pts = [{ x: boss.x, y: boss.y, r: 36 }]; for (let i = 3; i < boss.trail.length; i += 3) { const p = boss.trail[i]; pts.push({ x: p.x, y: p.y, r: Math.max(13, 28 - i * 0.5) }); } return pts; }
+  if (boss.kind === "kraken") return [{ x: boss.x, y: boss.y, r: 78 }];
+  return [{ x: boss.x, y: boss.y, r: 62 }, { x: boss.x - boss.dir * 62, y: boss.y, r: 38 }];
+}
+
+/* ---------------- FX helpers ---------------- */
+function showBanner(txt, secs) { const b = $("banner"); b.textContent = txt; b.style.opacity = 1; state.bannerTimer = secs || 2; }
+let tickerMsg = "", tickerT = 0;
+function tick(msg) { tickerMsg = msg; tickerT = 6; $("ticker").textContent = msg; }
+function coinBurst(x, y, mult) { const n = Math.min(40, Math.round((4 + mult / 3) * (state.quality === "Low" ? 0.35 : state.quality === "Med" ? 0.6 : 1))); for (let i = 0; i < n; i++) { const a = rand(0, TAU), s = rand(40, 190); particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.4, 0.9), t: 0, kind: "coin", r: mult >= 25 ? rand(3.5, 5.5) : rand(2, 3.6) }); } }
+function sparks(x, y, col) { for (let i = 0; i < 5; i++) { const a = rand(0, TAU), s = rand(30, 110); particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.3, t: 0, kind: "spark", col: col || "#aef" }); } }
+function floater(x, y, txt, col) { floaters.push({ x, y, txt, col: col || "#ffe93d", t: 0, life: 1.4 }); }
+
+/* ---------------- Damage / catch (v2.1 model, unchanged) --------
+   Damage budget = price x variance(0.5-1.5) x DMG_FACTOR, judged
+   and paid at the 1x base bet. Hidden HP threshold = (mult -
+   OVERSHOOT_TRIM) x baseBet. Payout = mult x killing bet, kill
+   only, credited to the killing seat (fire-time snapshot).      */
+function credit(seat, amt) { if (seat.isPlayer) { state.coins += amt; refreshHUD(); queueSave(); } else seat.coins += amt; }
+function chargePool(cost) { state.pool += cost * POOL_CUT; $("poolVal").textContent = fmt(state.pool); }
+function damageFish(f, seat, baseBet, budget) {
+  f.dmg += budget; f.flash = 1; f.shake = 0.12; sparks(f.x, f.y);
+  if (f.dmg >= Math.max(0.2, f.def.mult - OVERSHOOT_TRIM) * baseBet) catchFish(f, seat, baseBet);
+}
+function damageBoss(seat, baseBet, budget) {
+  if (!boss || boss.dead) return;
+  boss.dmg += budget; boss.flash = 1; boss.shake = 0.12; sparks(boss.x, boss.y, "#fda");
+  if (boss.dmg >= Math.max(0.2, boss.mult - OVERSHOOT_TRIM) * baseBet) killBoss(seat, baseBet);
+}
+function catchFish(f, seat, baseBet) {
+  if (f.dead) return; f.dead = true;
+  const payout = f.def.mult * baseBet;
+  credit(seat, payout); coinBurst(f.x, f.y, f.def.mult);
+  if (seat.isPlayer) { sndCatch(); if (f.def.mult >= 15) { floater(f.x, f.y - 20, "×" + f.def.mult + "  +" + fmt(payout)); state.shake = Math.max(state.shake, 4); } }
+  else if (f.def.mult >= 15) tick(seat.name + " caught a ×" + f.def.mult + " fish (+" + fmt(payout) + ")");
+  if (state.locked === f) state.locked = null;
+  if (f.type === "fortune") fortuneEffect(seat, baseBet);
+}
+function killBoss(seat, baseBet) {
+  const b = boss; if (!b || b.dead) return; b.dead = true;
+  const payout = b.mult * baseBet, poolBonus = Math.floor(state.pool * 0.25);
+  state.pool -= poolBonus; $("poolVal").textContent = fmt(state.pool);
+  credit(seat, payout + poolBonus); coinBurst(b.x, b.y, 60);
+  floater(b.x, b.y - 40, "+" + fmt(poolBonus) + " POOL", "#ffe93d");
+  showBanner(b.name + " SLAIN! ×" + b.mult + " +" + fmt(payout), 3);
+  state.shake = 10; if (seat.isPlayer) sndCatch(); tick((seat.isPlayer ? "YOU" : seat.name) + " slew the " + b.name + "!");
+  boss = null;
+}
+function fortuneEffect(seat, baseBet) {
+  const kind = ["bomb", "barrage", "burst"][randi(0, 2)];
+  tick((seat.isPlayer ? "FORTUNE CRAB" : seat.name + "'s Fortune Crab") + " → " + kind.toUpperCase() + "!");
+  if (kind === "bomb") {
+    const cx = rand(W * 0.25, W * 0.75), cy = rand(H * 0.25, H * 0.75), budget = 40 * baseBet * DMG_FACTOR;
+    sparks(cx, cy, "#ffb703"); state.shake = Math.max(state.shake, 6);
+    for (const f of [...fishes]) if (!f.dead && Math.hypot(f.x - cx, f.y - cy) < 150) damageFish(f, seat, baseBet, budget / 6);
+  } else if (kind === "barrage") state.barrage = { seat, bet: baseBet, left: 3, timer: 0 };
+  else state.burst = { seat, bet: baseBet, t: 3, tick: 0 };
+}
+
+/* ---------------- Firing ---------------- */
+const pointer = { x: 0, y: 0, down: false };
+function fireBullet(t, ang, snap) {
+  bullets.push({ x: t.x + Math.cos(ang) * 26, y: t.y + Math.sin(ang) * 26, vx: Math.cos(ang) * 620, vy: Math.sin(ang) * 620, seat: snap.seat, wasPlayer: snap.wasPlayer, bet: snap.bet, baseBet: snap.baseBet, kind: "bullet", r: 4 });
+}
+function spend(t, mult) { // returns snapshot or null if seat can't pay
+  const b = seatBet(t), cost = b * mult;
+  if (t.isPlayer) { if (state.coins < cost) return null; state.coins -= cost; refreshHUD(); queueSave(); }
+  else { if (t.coins < cost) return null; t.coins -= cost; }
+  chargePool(cost);
+  return { seat: t, wasPlayer: t.isPlayer, bet: cost, baseBet: b };
+}
+function fireWeapon(t, ang) {
+  const w = t.isPlayer ? state.weapon : "bullet";
+  if (w === "bullet") { const s = spend(t, 1); if (!s) return false; fireBullet(t, ang, s); if (t.isPlayer) sndShoot(); return true; }
+  if (w === "volt") {
+    const s = spend(t, 5); if (!s) return false;
+    let best = null, bd = 1e9;
+    for (const f of fishes) { if (f.dead) continue; const d = Math.hypot(f.x - t.x, f.y - t.y); if (d < bd) { bd = d; best = f; } }
+    if (boss) { const d = Math.hypot(boss.x - t.x, boss.y - t.y); if (d < bd) { bd = d; best = "boss"; } }
+    if (!best) return true;
+    const budget = 5 * s.baseBet * rand(0.5, 1.5) * DMG_FACTOR;
+    const px = best === "boss" ? boss.x : best.x, py = best === "boss" ? boss.y : best.y;
+    particles.push({ kind: "bolt", x1: t.x, y1: t.y, x2: px, y2: py, t: 0, life: 0.16 });
+    let prev = { x: px, y: py };
+    if (best === "boss") damageBoss(s.seat, s.baseBet, budget); else damageFish(best, s.seat, s.baseBet, budget);
+    let chained = 0;
+    for (const f of fishes) { if (chained >= 3) break; if (f.dead || f === best) continue; if (Math.hypot(f.x - prev.x, f.y - prev.y) < 120) { particles.push({ kind: "bolt", x1: prev.x, y1: prev.y, x2: f.x, y2: f.y, t: 0, life: 0.16 }); damageFish(f, s.seat, s.baseBet, budget * 0.5); prev = f; chained++; } }
+    if (t.isPlayer) sndVolt();
+    return true;
+  }
+  if (w === "net") { const s = spend(t, 3); if (!s) return false; bullets.push({ x: t.x, y: t.y, vx: Math.cos(ang) * 340, vy: Math.sin(ang) * 340, seat: s.seat, wasPlayer: s.wasPlayer, bet: s.bet, baseBet: s.baseBet, kind: "net", r: 10, life: 1.1 }); return true; }
+  if (w === "torpedo") { const s = spend(t, 4); if (!s) return false; const j = ang + rand(-0.05, 0.05); bullets.push({ x: t.x, y: t.y, vx: Math.cos(j) * 430, vy: Math.sin(j) * 430, seat: s.seat, wasPlayer: s.wasPlayer, bet: s.bet, baseBet: s.baseBet, kind: "torpedo", r: 9 }); return true; }
+  if (w === "drill") { const s = spend(t, 6); if (!s) return false; bullets.push({ x: t.x, y: t.y, vx: Math.cos(ang) * 520, vy: Math.sin(ang) * 520, seat: s.seat, wasPlayer: s.wasPlayer, bet: s.bet, baseBet: s.baseBet, kind: "drill", r: 8, pierce: 5, spin: 0 }); return true; }
+  if (w === "freeze") {
+    if (state.freezeCd > 0) return false;
+    const s = spend(t, 8); if (!s) return false;
+    state.freezeT = 4; state.freezeCd = 1.2; state.shake = Math.max(state.shake, 3);
+    return true;
+  }
+  return false;
+}
+function laserDamage(t, dt) {
+  state.laserTick -= dt;
+  const s = { seat: t, wasPlayer: t.isPlayer, baseBet: seatBet(t) };
+  if (state.laserTick <= 0) {
+    if (!spend(t, 2)) { state.beam = null; return; }
+    state.laserTick = 0.18;
+  }
+  const ang = t.angle, x1 = t.x, y1 = t.y, x2 = x1 + Math.cos(ang) * 1400, y2 = y1 + Math.sin(ang) * 1400;
+  if (t.isPlayer) state.beam = { x1, y1, x2, y2 };
+  const budget = 2 * s.baseBet * rand(0.5, 1.5) * DMG_FACTOR;
+  let hits = 0; const hitList = [];
+  for (const f of fishes) { if (f.dead) continue; const d = Math.abs((f.y - y1) * Math.cos(ang) - (f.x - x1) * Math.sin(ang)); const along = (f.x - x1) * Math.cos(ang) + (f.y - y1) * Math.sin(ang); if (along > 0 && d < f.def.r + 8) { hitList.push(f); hits++; } }
+  let bossHit = false;
+  if (boss) for (const p of bossPoints()) { const d = Math.abs((p.y - y1) * Math.cos(ang) - (p.x - x1) * Math.sin(ang)); const along = (p.x - x1) * Math.cos(ang) + (p.y - y1) * Math.sin(ang); if (along > 0 && d < p.r + 8) bossHit = true; }
+  if (bossHit) hits++;
+  if (hits > 0) { const each = budget / hits; for (const f of hitList) damageFish(f, s.seat, s.baseBet, each); if (bossHit) damageBoss(s.seat, s.baseBet, each); }
+}
+function resolveBlast(x, y, radius, snap, budget, primaryDouble) {
+  const inside = fishes.filter((f) => !f.dead && Math.hypot(f.x - x, f.y - y) < radius + f.def.r);
+  let units = inside.length + (primaryDouble ? 1 : 0);
+  if (boss && Math.hypot(boss.x - x, boss.y - y) < radius + boss.r) units++;
+  if (!units) return;
+  const each = budget / units;
+  for (const f of inside) damageFish(f, snap.seat, snap.baseBet, each * (primaryDouble && Math.hypot(f.x - x, f.y - y) < 24 ? 2 : 1));
+  if (boss && Math.hypot(boss.x - x, boss.y - y) < radius + boss.r) damageBoss(snap.seat, snap.baseBet, each);
+  sparks(x, y, "#ffb703");
+}
+function updateBullets(dt) {
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const bl = bullets[i]; bl.x += bl.vx * dt; bl.y += bl.vy * dt; if (bl.spin !== undefined) bl.spin += dt * 18;
+    let kill = bl.x < -30 || bl.x > W + 30 || bl.y < -30 || bl.y > H + 30;
+    if (bl.kind === "net") { bl.life -= dt; if (bl.life <= 0) { nets.push({ x: bl.x, y: bl.y, r: 14, t: 0, seat: bl.seat, baseBet: bl.baseBet, snap: bl }); kill = true; } }
+    if (!kill) {
+      for (const f of fishes) {
+        if (f.dead) continue;
+        if (Math.hypot(f.x - bl.x, f.y - bl.y) < f.def.r * f.scale + bl.r) {
+          const budget = bl.bet * rand(0.5, 1.5) * DMG_FACTOR;
+          if (bl.kind === "torpedo") { resolveBlast(bl.x, bl.y, 70, bl, budget, true); kill = true; }
+          else if (bl.kind === "drill") { damageFish(f, bl.seat, bl.baseBet, budget / 2.5); bl.pierce--; if (bl.pierce <= 0) { resolveBlast(bl.x, bl.y, 60, bl, budget / 2.5, false); kill = true; } }
+          else { damageFish(f, bl.seat, bl.baseBet, budget); kill = true; }
+          break;
+        }
+      }
+    }
+    if (!kill && boss) for (const p of bossPoints()) {
+      if (Math.hypot(p.x - bl.x, p.y - bl.y) < p.r + bl.r) {
+        const budget = bl.bet * rand(0.5, 1.5) * DMG_FACTOR;
+        if (bl.kind === "torpedo") resolveBlast(bl.x, bl.y, 70, bl, budget, true);
+        else damageBoss(bl.seat, bl.baseBet, budget);
+        kill = true; break;
+      }
+    }
+    if (kill) bullets.splice(i, 1);
+  }
+  for (let i = nets.length - 1; i >= 0; i--) {
+    const n = nets[i]; n.t += dt; n.r = Math.min(110, n.r + dt * 260);
+    if (n.t > 0.25 && !n.done) {
+      n.done = true;
+      const inside = fishes.filter((f) => !f.dead && Math.hypot(f.x - n.x, f.y - n.y) < 110 + f.def.r);
+      const budget = n.baseBet * 3 * rand(0.5, 1.5) * DMG_FACTOR;
+      if (inside.length) { const each = budget / inside.length; for (const f of inside) { f.slowT = 2; damageFish(f, n.seat, n.baseBet, each); } }
+    }
+    if (n.t > 0.5) nets.splice(i, 1);
+  }
+}
+
+/* ---------------- Update ---------------- */
+let spawnT = 0, schoolT = 6;
+function update(dt) {
+  state.time += dt;
+  if (state.bannerTimer > 0) { state.bannerTimer -= dt; if (state.bannerTimer <= 0) $("banner").style.opacity = 0; }
+  if (tickerT > 0) { tickerT -= dt; if (tickerT <= 0) $("ticker").textContent = ""; }
+  if (state.freezeCd > 0) state.freezeCd -= dt;
+  const fscale = state.freezeT > 0 ? 0.22 : 1; if (state.freezeT > 0) state.freezeT -= dt;
+  spawnT -= dt; if (spawnT <= 0 && fishes.length < 34) { spawnFish(); spawnT = rand(0.5, 1.1); }
+  schoolT -= dt; if (schoolT <= 0) { spawnSchool(); schoolT = rand(9, 16); }
+  state.crabTimer -= dt; if (state.crabTimer <= 0) { spawnFish("fortune"); state.crabTimer = rand(35, 60); }
+  state.bossTimer -= dt; if (state.bossTimer <= 0 && !boss) { spawnBoss(); state.bossTimer = rand(38, 62); }
+  // fish swim (curved paths, any direction)
+  for (let i = fishes.length - 1; i >= 0; i--) {
+    const f = fishes[i];
+    if (f.dead) { fishes.splice(i, 1); continue; }
+    f.phase += dt * 6;
+    if (f.flash > 0) f.flash -= dt * 5;
+    if (f.shake > 0) f.shake -= dt;
+    if (f.slowT > 0) f.slowT -= dt;
+    const sp = f.speed * fscale * (f.slowT > 0 ? 0.45 : 1);
+    f.angle += Math.sin(state.time * 0.7 + f.wobSeed) * f.turn * dt;
+    // gentle steering away from edges once inside
+    if (f.x > 30 && f.x < W - 30 && f.y > 30 && f.y < H - 30) { /* free */ }
+    f.x += Math.cos(f.angle) * sp * dt; f.y += Math.sin(f.angle) * sp * dt;
+    if (f.x < -90 || f.x > W + 90 || f.y < -90 || f.y > H + 90) fishes.splice(i, 1);
+  }
+  // boss — local ref pattern: removal paths never touch state after null (v1 freeze fix)
+  if (boss) {
+    const b = boss; b.phase += dt;
+    if (b.flash > 0) b.flash -= dt * 5;
+    if (b.shake > 0) b.shake -= dt;
+    b.trail.unshift({ x: b.x, y: b.y }); if (b.trail.length > 46) b.trail.pop();
+    b.x += b.vx * fscale * dt;
+    b.y = b.baseY + Math.sin(b.phase * 0.9) * H * 0.10;
+    if ((b.vx > 0 && b.x > W + 220) || (b.vx < 0 && b.x < -220)) { showBanner(b.name + " ESCAPED", 1.6); boss = null; }
+  }
+  // turrets
+  for (const t of turrets) {
+    t.x = t.fx * W; t.y = t.fy * H;
+    if (t.edge === "bottom") t.y = H - 26; if (t.edge === "top") t.y = 26; if (t.edge === "left") t.x = 26; if (t.edge === "right") t.x = W - 26;
+    t.cool -= dt;
+    if (t.isPlayer) {
+      if (state.lockOn && state.locked && !state.locked.dead) { t.angle = Math.atan2(state.locked.y - t.y, state.locked.x - t.x); pointer.x = state.locked.x; pointer.y = state.locked.y; }
+      else t.angle = Math.atan2(pointer.y - t.y, pointer.x - t.x);
+      const firing = pointer.down || state.auto;
+      if (firing && state.boughtIn) {
+        if (state.weapon === "laser") laserDamage(t, dt);
+        else if (t.cool <= 0 && fireWeapon(t, t.angle)) t.cool = state.auto && state.weapon === "bullet" ? 0.09 : 0.135;
+      } else if (state.beam) state.beam = null;
+    } else {
+      // AI seats: own wallets, own targets
+      if (t.coins < 50) t.coins += 500; // AI re-buy (their own stack)
+      t.retarget -= dt;
+      if (t.retarget <= 0 || !t.target || t.target.dead) {
+        t.retarget = rand(1, 2.4);
+        const cands = fishes.filter((f) => !f.dead);
+        t.target = boss && Math.random() < 0.4 ? "boss" : (cands.length ? cands[randi(0, cands.length - 1)] : null);
+      }
+      const tp = t.target === "boss" ? boss : t.target;
+      if (tp) { t.angle = angLerp(t.angle, Math.atan2(tp.y - t.y, tp.x - t.x), 0.12); if (t.cool <= 0 && state.boughtIn) { if (fireWeapon(t, t.angle)) t.cool = rand(0.22, 0.4); else t.cool = 0.3; } }
+    }
+  }
+  // fortune crab effects
+  if (state.barrage) { const bg = state.barrage; bg.timer -= dt; if (bg.timer <= 0 && bg.left > 0) { bg.timer = 0.5; bg.left--; const a = rand(0, TAU); bullets.push({ x: bg.seat.isPlayer ? playerSeat.x : turrets[1].x, y: bg.seat.isPlayer ? playerSeat.y : turrets[1].y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, seat: bg.seat, wasPlayer: bg.seat.isPlayer, bet: bg.bet * 6, baseBet: bg.bet, kind: "drill", r: 8, pierce: 5, spin: 0 }); } if (bg.left <= 0) state.barrage = null; }
+  if (state.burst) { const bu = state.burst; bu.t -= dt; bu.tick -= dt; const tgt = fishes.filter((f) => !f.dead)[0]; if (tgt && bu.tick <= 0) { bu.tick = 0.18; state.fxBeam = { x1: tgt.x, y1: 0, x2: tgt.x, y2: tgt.y }; damageFish(tgt, bu.seat, bu.bet, 2 * bu.bet * rand(0.5, 1.5) * DMG_FACTOR); } if (bu.t <= 0) { state.burst = null; state.fxBeam = null; } }
+  updateBullets(dt);
+  for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.t += dt; if (p.kind === "coin" || p.kind === "spark") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; } if (p.t >= p.life) particles.splice(i, 1); }
+  for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i]; f.t += dt; f.y -= dt * 34; if (f.t >= f.life) floaters.splice(i, 1); }
+  if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 14);
+}
+
+/* ---------------- Render ---------------- */
+function drawBossTopDown(b) {
+  ctx.save(); ctx.translate(b.x, b.y);
+  if (b.shake > 0) ctx.translate(rand(-2, 2), rand(-2, 2));
+  const flash = b.flash > 0.3;
+  if (b.kind === "megalodon") {
+    // huge top-down shark: reuse shark sprite geometry at boss scale
+    const sway = Math.sin(b.phase * 3.2) * 0.4;
+    ctx.rotate(b.dir > 0 ? 0 : Math.PI);
+    ctx.fillStyle = flash ? "#dfeeff" : "#42586e"; ctx.shadowColor = "#22e6ff"; ctx.shadowBlur = 22;
+    ctx.beginPath(); ctx.moveTo(120, 0); ctx.bezierCurveTo(60, -52, -70, -44, -110, 0); ctx.bezierCurveTo(-70, 44, 60, 52, 120, 0); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.save(); ctx.translate(-104, 0); ctx.rotate(sway * 0.6); ctx.fillStyle = flash ? "#dfeeff" : "#42586e"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-52, -34, -58, -12); ctx.quadraticCurveTo(-40, 0, -58, 12); ctx.quadraticCurveTo(-52, 34, 0, 0); ctx.fill(); ctx.restore();
+    for (const s of [-1, 1]) { ctx.save(); ctx.translate(30, s * 40); ctx.rotate(s * (0.6 + 0.2 * Math.sin(b.phase * 3.2))); ctx.fillStyle = "#33465a"; ctx.beginPath(); ctx.ellipse(-16, s * 18, 42, 15, s * 0.5, 0, TAU); ctx.fill(); ctx.restore(); }
+    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-100, 0); ctx.lineTo(105, 0); ctx.stroke();
+    for (const s of [-1, 1]) { ctx.fillStyle = "#04090f"; ctx.beginPath(); ctx.arc(74, s * 20, 6, 0, TAU); ctx.fill(); }
+  } else if (b.kind === "kraken") {
+    for (let i = 0; i < 8; i++) {
+      const a = i * TAU / 8 + Math.sin(b.phase * 1.4) * 0.14;
+      ctx.strokeStyle = flash ? "#ffd7fb" : "#8b2fa0"; ctx.lineWidth = 13; ctx.lineCap = "round"; ctx.shadowColor = "#ff3df0"; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * 44, Math.sin(a) * 44);
+      const curl = Math.sin(b.phase * 2 + i * 1.3) * 26;
+      ctx.quadraticCurveTo(Math.cos(a) * 86, Math.sin(a) * 86 + curl, Math.cos(a + 0.4) * 112, Math.sin(a + 0.4) * 112 + curl * 0.6); ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    const gr = ctx.createRadialGradient(-16, -16, 8, 0, 0, 62); gr.addColorStop(0, flash ? "#fff" : "#d98ae8"); gr.addColorStop(1, "#5e1470");
+    ctx.fillStyle = gr; ctx.shadowColor = "#ff3df0"; ctx.shadowBlur = 18; ctx.beginPath(); ctx.ellipse(0, 0, 62, 54, 0, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+    for (const s of [-1, 1]) { ctx.fillStyle = "#12041a"; ctx.beginPath(); ctx.arc(22, s * 18, 7, 0, TAU); ctx.fill(); ctx.fillStyle = "#ff3df0"; ctx.beginPath(); ctx.arc(24, s * 18 - 2, 2.4, 0, TAU); ctx.fill(); }
+  } else { // sea dragon — serpentine segments along trail
+    const pts = [{ x: b.x, y: b.y }].concat(b.trail.filter((_, i) => i % 2 === 0));
+    for (let i = pts.length - 1; i >= 0; i--) {
+      const p = pts[i], rr = Math.max(9, 34 - i * 1.15);
+      const gr = ctx.createRadialGradient(p.x - b.x - rr * 0.3, p.y - b.y - rr * 0.3, 2, p.x - b.x, p.y - b.y, rr);
+      gr.addColorStop(0, flash ? "#eaffea" : "#9fe870"); gr.addColorStop(1, "#14532d");
+      ctx.fillStyle = gr; ctx.shadowColor = "#b6ff2e"; ctx.shadowBlur = i === 0 ? 18 : 6;
+      ctx.beginPath(); ctx.arc(p.x - b.x, p.y - b.y, rr, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = "#ffe93d"; ctx.beginPath(); ctx.moveTo(p.x - b.x, p.y - b.y - rr - 6); ctx.lineTo(p.x - b.x - 5, p.y - b.y - rr + 4); ctx.lineTo(p.x - b.x + 5, p.y - b.y - rr + 4); ctx.closePath(); ctx.fill();
+    }
+    const hd = pts[0];
+    for (const s of [-1, 1]) { ctx.fillStyle = "#0a1408"; ctx.beginPath(); ctx.arc(hd.x - b.x + b.dir * 16, hd.y - b.y + s * 13, 5, 0, TAU); ctx.fill(); ctx.fillStyle = "#ffe93d"; ctx.beginPath(); ctx.arc(hd.x - b.x + b.dir * 16, hd.y - b.y + s * 13 - 1.5, 1.8, 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = "#ff5d5d"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(hd.x - b.x + b.dir * 30, hd.y - b.y); ctx.lineTo(hd.x - b.x + b.dir * 44, hd.y - b.y + Math.sin(b.phase * 6) * 4); ctx.stroke();
+  }
+  ctx.restore();
+  if (b.flash > 0.3) { ctx.save(); ctx.globalAlpha = (b.flash - 0.3) * 0.5; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, TAU); ctx.fill(); ctx.restore(); }
+}
+function render() {
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+  if (state.shake > 0) ctx.translate(rand(-state.shake, state.shake) * 0.5, rand(-state.shake, state.shake) * 0.5);
+  if (bgCanvas) ctx.drawImage(bgCanvas, 0, 0, W, H);
+  // light shafts
+  ctx.save(); ctx.globalAlpha = 0.05; ctx.fillStyle = "#7ce7ff";
+  for (let i = 0; i < 3; i++) { const x = (i * 0.33 + 0.12) * W + Math.sin(state.time * 0.2 + i) * 22; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 60, 0); ctx.lineTo(x + 130, H); ctx.lineTo(x + 20, H); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  // nets
+  for (const n of nets) { ctx.save(); ctx.strokeStyle = "rgba(180,240,255,.8)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, TAU); ctx.stroke(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(n.x + Math.cos(a) * n.r, n.y + Math.sin(a) * n.r); ctx.stroke(); } ctx.restore(); }
+  // fish: shadow + ripple + sprite
+  for (const f of fishes) {
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(f.x + 7, f.y + 10, f.def.r * 1.25 * f.scale, f.def.r * 0.8 * f.scale, f.angle, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "rgba(140,230,255,0.20)"; ctx.lineWidth = 1.2; const rp = 1 + 0.12 * Math.sin(f.phase * 0.7);
+    ctx.beginPath(); ctx.ellipse(f.x, f.y, f.def.r * 1.5 * rp * f.scale, f.def.r * 1.05 * rp * f.scale, f.angle, 0, TAU); ctx.stroke();
+    ctx.translate(f.x, f.y);
+    if (f.shake > 0) ctx.translate(rand(-1.6, 1.6), rand(-1.6, 1.6));
+    ctx.rotate(f.angle); ctx.scale(f.scale, f.scale);
+    const spr = SPRITES[f.type][Math.floor(f.phase) % 4];
+    ctx.drawImage(spr, -spr._hw, -spr._hh, spr._hw * 2, spr._hh * 2);
+    if (f.flash > 0.3) { ctx.globalAlpha = (f.flash - 0.3) * 0.7; ctx.globalCompositeOperation = "lighter"; ctx.drawImage(spr, -spr._hw, -spr._hh, spr._hw * 2, spr._hh * 2); ctx.globalCompositeOperation = "source-over"; }
+    ctx.restore();
+    if (state.locked === f) { ctx.save(); ctx.strokeStyle = "#b6ff2e"; ctx.lineWidth = 2; const rr = f.def.r + 12 + Math.sin(state.time * 6) * 2; for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.beginPath(); ctx.arc(f.x + sx * rr * 0.7, f.y + sy * rr * 0.7, 7, 0, TAU); ctx.stroke(); } ctx.restore(); }
+  }
+  if (boss) drawBossTopDown(boss);
+  // bullets / projectiles
+  for (const bl of bullets) {
+    ctx.save(); ctx.translate(bl.x, bl.y);
+    if (bl.kind === "bullet") { ctx.fillStyle = "#ffe93d"; ctx.shadowColor = "#ffe93d"; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, TAU); ctx.fill(); }
+    else if (bl.kind === "net") { ctx.strokeStyle = "#bfefff"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, 10, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.moveTo(0, -10); ctx.lineTo(0, 10); ctx.stroke(); }
+    else if (bl.kind === "torpedo") { ctx.rotate(Math.atan2(bl.vy, bl.vx)); ctx.fillStyle = "#ff7a3d"; ctx.shadowColor = "#ff7a3d"; ctx.shadowBlur = 10; ctx.beginPath(); ctx.ellipse(0, 0, 11, 5, 0, 0, TAU); ctx.fill(); }
+    else if (bl.kind === "drill") { ctx.rotate(bl.spin || 0); ctx.fillStyle = "#d7f9ff"; ctx.shadowColor = "#22e6ff"; ctx.shadowBlur = 10; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-7, -6); ctx.lineTo(-7, 6); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  }
+  // laser beams
+  for (const bm of [state.beam, state.fxBeam]) if (bm) { ctx.save(); ctx.strokeStyle = "rgba(255,61,240,.85)"; ctx.lineWidth = 5; ctx.shadowColor = "#ff3df0"; ctx.shadowBlur = 16; ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke(); ctx.restore(); }
+  // particles / bolts / floaters
+  for (const p of particles) {
+    if (p.kind === "coin") { ctx.save(); ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = "#ffe93d"; ctx.shadowColor = "#ffe93d"; ctx.shadowBlur = 6; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); ctx.restore(); }
+    else if (p.kind === "spark") { ctx.save(); ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.col; ctx.fillRect(p.x - 1.6, p.y - 1.6, 3.2, 3.2); ctx.restore(); }
+    else if (p.kind === "bolt") { ctx.save(); ctx.strokeStyle = "#c8f6ff"; ctx.lineWidth = 2.4; ctx.shadowColor = "#22e6ff"; ctx.shadowBlur = 12; ctx.beginPath(); ctx.moveTo(p.x1, p.y1); const mx = (p.x1 + p.x2) / 2 + rand(-14, 14), my = (p.y1 + p.y2) / 2 + rand(-14, 14); ctx.lineTo(mx, my); ctx.lineTo(p.x2, p.y2); ctx.stroke(); ctx.restore(); }
+  }
+  for (const f of floaters) { ctx.save(); ctx.globalAlpha = 1 - f.t / f.life; ctx.fillStyle = f.col; ctx.font = "900 19px Trebuchet MS, sans-serif"; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6; ctx.fillText(f.txt, f.x, f.y); ctx.restore(); }
+  // turrets
+  for (const t of turrets) {
+    ctx.save(); ctx.translate(t.x, t.y);
+    ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(3, 5, 24, 16, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = t.isPlayer ? "#0b3550" : "#232a33"; ctx.strokeStyle = t.isPlayer ? "#22e6ff" : "#5b6b7a"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 20, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.rotate(t.angle); ctx.fillStyle = t.isPlayer ? "#22e6ff" : "#8fa5b5"; ctx.shadowColor = t.isPlayer ? "#22e6ff" : "transparent"; ctx.shadowBlur = t.isPlayer ? 8 : 0;
+    ctx.fillRect(6, -4.5, 22, 9); ctx.shadowBlur = 0; ctx.restore();
+    ctx.save(); ctx.translate(t.x, t.y); ctx.fillStyle = "#eaf7ff"; ctx.font = "800 10px Trebuchet MS, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(t.isPlayer ? "YOU" : fmt(t.coins), 0, t.edge === "bottom" ? -28 : 32); ctx.restore();
+  }
+  if (state.freezeT > 0) { ctx.save(); ctx.fillStyle = "rgba(160,225,255,0.13)"; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = "rgba(220,245,255,0.5)"; ctx.lineWidth = 6; ctx.strokeRect(0, 0, W, H); ctx.restore(); }
+  ctx.restore();
+}
+
+/* ---------------- HUD (slim) ---------------- */
+function refreshHUD() {
+  $("balVal").textContent = fmt(state.coins);
+  $("poolVal").textContent = fmt(state.pool);
+  $("betVal").textContent = bet();
+  const w = WEAPONS[state.weapon];
+  $("weaponBtn").textContent = w.icon + " " + w.name + " ·" + w.cost + "×";
+  $("userVal").textContent = currentUser ? currentUser.name : "";
+}
+function cycleWeapon() { const i = WEAPON_ORDER.indexOf(state.weapon); state.weapon = WEAPON_ORDER[(i + 1) % WEAPON_ORDER.length]; if (state.weapon !== "laser") state.beam = null; refreshHUD(); }
+$("weaponBtn").addEventListener("click", (e) => { e.stopPropagation(); ensureAudio(); cycleWeapon(); });
+$("betMinus").addEventListener("click", (e) => { e.stopPropagation(); state.betIdx = Math.max(0, state.betIdx - 1); refreshHUD(); });
+$("betPlus").addEventListener("click", (e) => { e.stopPropagation(); state.betIdx = Math.min(BETS.length - 1, state.betIdx + 1); refreshHUD(); });
+$("autoBtn").addEventListener("click", (e) => { e.stopPropagation(); state.auto = !state.auto; e.currentTarget.classList.toggle("on", state.auto); });
+$("lockBtn").addEventListener("click", (e) => { e.stopPropagation(); state.lockOn = !state.lockOn; if (!state.lockOn) state.locked = null; e.currentTarget.classList.toggle("on", state.lockOn); });
+$("muteBtn").addEventListener("click", (e) => { e.stopPropagation(); muted = !muted; ensureAudio(); });
+$("payBtn2").addEventListener("click", (e) => { e.stopPropagation(); $("payOv").classList.add("on"); });
+$("payClose").addEventListener("click", () => $("payOv").classList.remove("on"));
+window.addEventListener("keydown", (e) => {
+  if (!$("gameWrap").classList.contains("on")) return;
+  if (e.key === "w" || e.key === "W" || e.key === "Tab") { e.preventDefault(); cycleWeapon(); }
+  if (e.key === "-") { state.betIdx = Math.max(0, state.betIdx - 1); refreshHUD(); }
+  if (e.key === "+" || e.key === "=") { state.betIdx = Math.min(BETS.length - 1, state.betIdx + 1); refreshHUD(); }
+});
+/* Paytable (built with DOM/textContent — no user data involved) */
+(function buildPaytable() {
+  const NAMES = { clown: "Clownfish", fry: "Golden Fry", tang: "Blue Tang", angel: "Angelfish", puffer: "Pufferfish", seahorse: "Seahorse", jelly: "Jellyfish", crab: "Crab", sword: "Swordfish", turtle: "Sea Turtle", shark: "Shark", gold: "Golden Fish" };
+  const body = $("payBody");
+  function tbl(title, rows) { const h = document.createElement("h3"); h.textContent = title; body.appendChild(h); const t = document.createElement("table"); for (const [a, b] of rows) { const tr = document.createElement("tr"); const d1 = document.createElement("td"); d1.textContent = a; const d2 = document.createElement("td"); d2.textContent = b; tr.appendChild(d1); tr.appendChild(d2); t.appendChild(tr); } body.appendChild(t); }
+  tbl("FISH", Object.keys(NAMES).map((k) => [NAMES[k], "×" + SPECIES[k].mult]));
+  tbl("BOSSES", BOSS_TYPES.map((b) => [b.name, "×" + b.mult]));
+  tbl("WEAPONS", Object.keys(WEAPONS).map((k) => [WEAPONS[k].name, WEAPONS[k].cost + "× bet"]));
+  const p = document.createElement("p"); p.textContent = "Fortune Crab ×10 — rare golden crab; catching it triggers a Bomb, Drill Barrage, or Laser Burst. Jackpot pool: " + Math.round(POOL_CUT * 100) + "% of every shot feeds the pool; boss kills pay the killer 25% of the pool. Payout rate: " + Math.round(TARGET_RTP * 100) + "% · virtual credits only.";
+  body.appendChild(p);
+})();
+
+/* ---------------- Input (mouse + touch) ---------------- */
+function canvasPos(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+canvas.addEventListener("pointerdown", (e) => {
+  ensureAudio();
+  const p = canvasPos(e); pointer.x = p.x; pointer.y = p.y; pointer.down = true;
+  if (state.lockOn) { let best = null, bd = 1e9; for (const f of fishes) { const d = Math.hypot(f.x - p.x, f.y - p.y); if (d < bd) { bd = d; best = f; } } if (best && bd < 130) state.locked = best; }
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", (e) => { const p = canvasPos(e); pointer.x = p.x; pointer.y = p.y; });
+function endPointer() { pointer.down = false; if (state.beam) state.beam = null; }
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+/* ---------------- Resize / loop / entry ---------------- */
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, state.quality === "Low" ? 1.25 : state.quality === "Med" ? 2 : 3);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  buildBackground();
+}
+window.addEventListener("resize", () => { if ($("gameWrap").classList.contains("on")) resize(); });
+let lastT = 0;
+function loop(ts) {
+  requestAnimationFrame(loop);
+  if (!$("gameWrap").classList.contains("on")) return;
+  const dt = Math.min(0.033, lastT ? (ts - lastT) / 1000 : 0.016); lastT = ts;
+  update(dt); render();
+}
+function enterGame() {
+  showScreen("game");
+  state.boughtIn = true;
+  if (currentUser) currentUser.balance = Math.floor(state.coins);
+  refreshHUD();
+  if (!fishes.length) { for (let i = 0; i < 12; i++) { const f = spawnFish(); f.x = rand(40, W - 40); f.y = rand(40, H - 40); } }
+}
+/* Restore session (account stays logged in across reloads on this device) */
+(function init() {
+  const key = getSession();
+  if (key) { const accs = loadAccounts(); const rec = accs[key]; if (rec) { currentUser = { key, name: rec.name, email: rec.email, balance: rec.balance || 0, guest: false }; enterStore(); } }
+  refreshHUD();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
