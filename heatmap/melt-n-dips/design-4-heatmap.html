@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Melt n Dip Denver — Design 4 Visitor Heatmap (Owner, Unlisted)</title>
+<style>
+body{font-family:Verdana,sans-serif;background:#1c0d0a;color:#f7e8d2;margin:0;padding:1.2rem}
+h1{font-size:1.25rem;font-weight:normal} h2{font-size:1rem;margin:1.4rem 0 .5rem;color:#d9a441}
+.wrap{max-width:1000px;margin:0 auto}
+.row{display:flex;gap:1rem;flex-wrap:wrap}
+.stat{background:#2a1510;border:1px solid #5a3428;border-radius:12px;padding:.9rem 1.1rem;min-width:130px}
+.stat b{display:block;font-size:1.5rem;color:#fff}
+table{border-collapse:collapse;width:100%;background:#2a1510;border:1px solid #5a3428}
+td,th{padding:.45rem .7rem;border-bottom:1px solid #45251b;text-align:left;font-size:.85rem}
+button,.btn{background:#e0452f;color:#fff;border:0;border-radius:999px;padding:.55rem 1.1rem;font-weight:bold;cursor:pointer;font-size:.85rem}
+button.alt{background:transparent;color:#d9a441;border:1px solid #d9a441}
+canvas{background:#fffdf8;border-radius:12px;width:100%;max-width:520px}
+.bar{height:14px;background:#e0452f;border-radius:4px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 44px;gap:.6rem;align-items:center;margin:.3rem 0;font-size:.82rem}
+p.small,.small{font-size:.8rem;color:#d8b98e}
+.legend{font-size:.78rem;color:#d8b98e}
+[hidden]{display:none!important}
+.gate{max-width:430px;margin:9vh auto;background:#2a1510;border:1px solid #5a3428;border-radius:12px;padding:1.7rem}
+.gate h1{margin-top:0}
+.gate input{width:100%;padding:.65rem;border-radius:8px;border:1px solid #5a3428;background:#1c0d0a;color:#f7e8d2;font-size:1rem;margin:.7rem 0;box-sizing:border-box}
+.gate .err{color:#ff9a86;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="gate" id="loginGate">
+  <h1>Owner Dashboard — Design 4</h1>
+  <p class="small">Unlisted page for the Melt n Dip <strong>Design 4</strong> homepage. Enter the dashboard password to continue.</p>
+  <form id="loginForm">
+    <input type="password" id="pwField" autocomplete="current-password" placeholder="Dashboard password" aria-label="Dashboard password">
+    <button type="submit" style="width:100%">Unlock dashboard</button>
+    <p class="err" id="loginErr" hidden>Incorrect password — the dashboard stays locked.</p>
+  </form>
+</div>
+<div class="wrap" id="dash" hidden>
+  <h1>Melt n Dip Denver — Visitor Heatmap <span style="color:#d9a441">(Design 4: Editorial — magazine style · owner view, unlisted)</span></h1>
+  <p class="small">This page reads the anonymous visit events the Design 4 homepage (design-4.html) records: clicks (as % of page), scroll depth, and which sections guests actually see. No names, accounts, or typed text are ever collected. <strong>Demo mode:</strong> it shows events stored in <em>this browser</em> (from visiting design-4.html in this browser). In production, point the homepage's collector at your server and load the exported JSON below — the charts are identical.</p>
+  <div class="row" id="stats"></div>
+  <p style="margin-top:1rem">
+    <button id="btnExport" type="button">Export events (JSON)</button>
+    <button id="btnClear" type="button" class="alt">Clear this browser's stored events</button>
+    <label class="btn alt" style="display:inline-block">Load server export <input id="fileIn" type="file" accept="application/json" style="display:none"></label>
+    <button id="btnRefresh" type="button" class="alt">Refresh</button>
+  </p>
+
+  <h2>Click heatmap — where guests tap on the page</h2>
+  <p class="legend">Left = top of the page, right = bottom. Red = most taps. Vertical scale is % of full page height, so you can see whether the taps cluster on the header Call / Order buttons, the menu cards, or the footer socials.</p>
+  <canvas id="heat" width="1000" height="260"></canvas>
+
+  <h2>Most-tapped elements</h2>
+  <table><thead><tr><th>Element</th><th>Taps</th></tr></thead><tbody id="topEls"></tbody></table>
+
+  <h2>Sections actually seen</h2>
+  <div id="sections"></div>
+
+  <h2>How far guests scroll</h2>
+  <div id="scrolls"></div>
+
+  <h2>Where guests came from (referrers)</h2>
+  <div id="refs"></div>
+
+  <h2>How production monitoring works</h2>
+  <p class="small">1) In <strong>design-4.html</strong>, set <strong>MD heat endpoint</strong> (the constant marked ENDPOINT in the tracker script) to your collector URL. Every visit then beacons small anonymous batches there instead of storing them in the visitor's browser.<br>
+  2) The collector is any tiny endpoint that appends the JSON batches it receives (a few lines on any host — Cloudflare Worker, a small Node/PHP script, or a form-style analytics sink).<br>
+  3) Export the stored events as one JSON array and load them with the button above to see the same heatmap for all visitors.<br>
+  4) Keep this page private (it is marked noindex) — the login on this page is a soft gate only — put hosting-level password protection on it before publishing the site.</p>
+</div>
+<script>
+(function(){
+  "use strict";
+  var KEY = "md_heat_events_d4";
+  var events = [];
+  function load(){
+    try { events = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ events = []; }
+    render(); renderRefs();
+  }
+  function el(tag, text){ var n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+  function render(){
+    var views = events.filter(function(e){return e.t==="view";}).length;
+    var clicks = events.filter(function(e){return e.t==="click";});
+    var sessions = {};
+    events.forEach(function(e){ if (e.sid) sessions[e.sid] = 1; });
+    var stats = document.getElementById("stats"); stats.textContent = "";
+    [["Page views", views],["Clicks / taps", clicks.length],["Sessions", Object.keys(sessions).length],["Events stored", events.length]].forEach(function(pair){
+      var d = el("div"); d.className = "stat";
+      var b = el("b", String(pair[1])); var s = el("span", pair[0]);
+      d.appendChild(b); d.appendChild(s); stats.appendChild(d);
+    });
+    /* heatmap */
+    var cv = document.getElementById("heat"), cx = cv.getContext("2d");
+    cx.clearRect(0,0,cv.width,cv.height);
+    cx.fillStyle = "#f9ecd7"; cx.fillRect(0,0,cv.width,cv.height);
+    cx.fillStyle = "#eeddc8";
+    [0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5].forEach(function(f){ cx.fillRect(f*100, 0, 1, cv.height); });
+    cx.fillStyle = "#8a5a34"; cx.font = "12px Verdana";
+    cx.fillText("TOP", 6, 16); cx.fillText("BOTTOM", cv.width-58, 16);
+    clicks.forEach(function(c){
+      var x = (c.y/100) * cv.width, y = (c.x/100) * cv.height;
+      var g = cx.createRadialGradient(x, y, 0, x, y, 26);
+      g.addColorStop(0, "rgba(255,40,0,0.55)");
+      g.addColorStop(0.5, "rgba(255,150,0,0.28)");
+      g.addColorStop(1, "rgba(255,220,0,0)");
+      cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, 26, 0, 6.2832); cx.fill();
+    });
+    /* top elements */
+    var counts = {};
+    clicks.forEach(function(c){ counts[c.el||"?"] = (counts[c.el||"?"]||0)+1; });
+    var rows = Object.keys(counts).map(function(k){ return [k, counts[k]]; }).sort(function(a,b){return b[1]-a[1];}).slice(0,12);
+    var tb = document.getElementById("topEls"); tb.textContent = "";
+    if (!rows.length) { var tr = el("tr"); var td = el("td","No clicks recorded yet in this browser."); td.colSpan = 2; tr.appendChild(td); tb.appendChild(tr); }
+    rows.forEach(function(r){ var tr = el("tr"); tr.appendChild(el("td", r[0])); tr.appendChild(el("td", String(r[1]))); tb.appendChild(tr); });
+    /* sections */
+    var sec = {}, secMax = 1;
+    events.filter(function(e){return e.t==="section";}).forEach(function(e){ sec[e.section] = (sec[e.section]||0)+1; if (sec[e.section] > secMax) secMax = sec[e.section]; });
+    var sw = document.getElementById("sections"); sw.textContent = "";
+    ["hero","favorites","story","loyalty","visit","faq","closing","footer"].forEach(function(name){
+      var row = el("div"); row.className = "bar-row";
+      row.appendChild(el("span", name));
+      var barWrap = el("div"); var bar = el("div"); bar.className = "bar"; bar.style.width = ((sec[name]||0)/secMax*100) + "%"; barWrap.appendChild(bar); row.appendChild(barWrap);
+      row.appendChild(el("span", String(sec[name]||0))); sw.appendChild(row);
+    });
+    /* scroll depth histogram */
+    var buckets = {"0–25%":0,"25–50%":0,"50–75%":0,"75–100%":0}, bMax = 1, sessDepth = {};
+    events.filter(function(e){return e.t==="scroll";}).forEach(function(e){ if (!sessDepth[e.sid] || e.depth > sessDepth[e.sid]) sessDepth[e.sid] = e.depth; });
+    Object.keys(sessDepth).forEach(function(s){ var d = sessDepth[s]; var k = d<=25?"0–25%":d<=50?"25–50%":d<=75?"50–75%":"75–100%"; buckets[k]++; if (buckets[k] > bMax) bMax = buckets[k]; });
+    var sc = document.getElementById("scrolls"); sc.textContent = "";
+    Object.keys(buckets).forEach(function(k){
+      var row = el("div"); row.className = "bar-row";
+      row.appendChild(el("span", k));
+      var barWrap = el("div"); var bar = el("div"); bar.className = "bar"; bar.style.width = (buckets[k]/bMax*100) + "%"; barWrap.appendChild(bar); row.appendChild(barWrap);
+      row.appendChild(el("span", String(buckets[k]))); sc.appendChild(row);
+    });
+  }
+
+  function renderRefs(){
+    var counts = {}, mx = 1;
+    events.filter(function(e){return e.t==="view";}).forEach(function(e){
+      var r = e.ref || "(direct / none)";
+      counts[r] = (counts[r]||0)+1; if (counts[r] > mx) mx = counts[r];
+    });
+    var rows = Object.keys(counts).map(function(k){ return [k, counts[k]]; }).sort(function(a,b){return b[1]-a[1];}).slice(0,8);
+    var rw = document.getElementById("refs"); rw.textContent = "";
+    if (!rows.length) { var p = el("p", "No visits recorded yet in this browser."); p.className = "small"; rw.appendChild(p); return; }
+    rows.forEach(function(r){
+      var row = el("div"); row.className = "bar-row";
+      row.appendChild(el("span", r[0]));
+      var barWrap = el("div"); var bar = el("div"); bar.className = "bar"; bar.style.width = (r[1]/mx*100) + "%"; barWrap.appendChild(bar); row.appendChild(barWrap);
+      row.appendChild(el("span", String(r[1]))); rw.appendChild(row);
+    });
+  }
+  document.getElementById("btnRefresh").addEventListener("click", load);
+  document.getElementById("btnClear").addEventListener("click", function(){ localStorage.removeItem(KEY); load(); });
+  document.getElementById("btnExport").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(events)], {type:"application/json"});
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "melt-n-dip-heat-events-d4.json"; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  });
+  document.getElementById("fileIn").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){ try { var data = JSON.parse(r.result); if (Array.isArray(data)) { events = data; render(); } } catch(err){} };
+    r.readAsText(f);
+  });
+  window.__mdLoad = load;
+})();
+</script>
+
+<script>
+/* Owner login gate — client-side check against a SHA-256 hash.
+   Placeholder password is documented in the README; change it before
+   going live (recompute the hash of the new password and swap HASH).
+   Honest note: in a static file this is a soft gate (a deterrent),
+   not real access control — use hosting-level auth for production. */
+(function(){
+  "use strict";
+  var HASH = "0a5d535cdd47125f2e46e57f69303cd9b4fb2231aea8712418dea352dff75946";
+  var FLAG = "md_dash_auth_d4";
+  function sha256Hex(ascii){
+    ascii = unescape(encodeURIComponent(ascii));
+    function rr(v,a){ return (v>>>a)|(v<<(32-a)); }
+    var maxWord = Math.pow(2,32), i, j, result = "";
+    var words = [], bitLen = ascii.length*8;
+    var hash = sha256Hex.h = sha256Hex.h || [], k = sha256Hex.k = sha256Hex.k || [];
+    var pc = k.length, isComp = {};
+    for (var cand = 2; pc < 64; cand++){
+      if (!isComp[cand]){
+        for (i = 0; i < 313; i += cand) isComp[i] = cand;
+        hash[pc] = (Math.pow(cand,.5)*maxWord)|0;
+        k[pc++] = (Math.pow(cand,1/3)*maxWord)|0;
+      }
+    }
+    ascii += "\x80";
+    while (ascii.length % 64 - 56) ascii += "\x00";
+    for (i = 0; i < ascii.length; i++){
+      j = ascii.charCodeAt(i); if (j >> 8) return "";
+      words[i>>2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words.length] = (bitLen / maxWord)|0;
+    words[words.length] = bitLen;
+    for (j = 0; j < words.length;){
+      var w = words.slice(j, j += 16), old = hash;
+      hash = hash.slice(0,8);
+      for (i = 0; i < 64; i++){
+        var w15 = w[i-15], w2 = w[i-2], a = hash[0], e = hash[4];
+        var t1 = hash[7]
+          + (rr(e,6) ^ rr(e,11) ^ rr(e,25))
+          + ((e & hash[5]) ^ ((~e) & hash[6]))
+          + k[i]
+          + (w[i] = (i < 16) ? w[i] : (w[i-16] + (rr(w15,7) ^ rr(w15,18) ^ (w15>>>3)) + w[i-7] + (rr(w2,17) ^ rr(w2,19) ^ (w2>>>10)))|0);
+        var t2 = (rr(a,2) ^ rr(a,13) ^ rr(a,22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(t1 + t2)|0].concat(hash);
+        hash[4] = (hash[4] + t1)|0;
+      }
+      for (i = 0; i < 8; i++) hash[i] = (hash[i] + old[i])|0;
+    }
+    for (i = 0; i < 8; i++){
+      for (j = 3; j + 1; j--){
+        var b = (hash[i] >> (j*8)) & 255;
+        result += ((b < 16) ? 0 : "") + b.toString(16);
+      }
+    }
+    return result;
+  }
+  function unlock(){
+    document.getElementById("loginGate").hidden = true;
+    document.getElementById("dash").hidden = false;
+    if (window.__mdLoad) window.__mdLoad();
+  }
+  try { if (sessionStorage.getItem(FLAG) === "1") { unlock(); return; } } catch(e){}
+  document.getElementById("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var pw = document.getElementById("pwField").value;
+    if (sha256Hex(pw) === HASH) {
+      try { sessionStorage.setItem(FLAG, "1"); } catch(err){}
+      unlock();
+    } else {
+      document.getElementById("loginErr").hidden = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
