@@ -627,7 +627,7 @@ function drawFish(f){
   ctx.save();
   ctx.translate(f.x, f.y);
   ctx.rotate(f.ang);
-  ctx.shadowColor = s.glow; ctx.shadowBlur = f.flash>0 ? 26 : 14;
+  ctx.shadowColor = s.glow; ctx.shadowBlur = 0;
   const tail = Math.sin(G.time*9 + f.wob*3) * 0.35;
   const len = s.r * (s.len||1.2);
   const wid = s.r * 0.78;
@@ -640,8 +640,7 @@ function drawFish(f){
   ctx.lineTo(-len*1.35, wid*0.75 + tail*wid);
   ctx.closePath(); ctx.fill();
   // body
-  const bg = ctx.createLinearGradient(-len,0,len,0);
-  bg.addColorStop(0, s.col); bg.addColorStop(1, '#ffffff');
+  const bg = s._grad || (s._grad = (function(){ const g = ctx.createLinearGradient(-len,0,len,0); g.addColorStop(0, s.col); g.addColorStop(1, '#ffffff'); return g; })());
   ctx.globalAlpha = 1;
   ctx.fillStyle = f.flash>0 ? '#ffffff' : bg;
   ctx.beginPath(); ctx.ellipse(0,0,len,wid,0,0,Math.PI*2); ctx.fill();
@@ -751,7 +750,7 @@ function draw(){
   ctx.save();
   G.bolts.forEach(function(b){
     ctx.strokeStyle = 'rgba(255,240,80,0.95)'; ctx.lineWidth = 2.5;
-    ctx.shadowColor = '#ffea00'; ctx.shadowBlur = 12;
+    ctx.shadowColor = '#ffea00'; ctx.shadowBlur = 0;
     ctx.beginPath(); ctx.moveTo(b.x1,b.y1);
     const mx = (b.x1+b.x2)/2 + (Math.random()-0.5)*22;
     const my = (b.y1+b.y2)/2 + (Math.random()-0.5)*22;
@@ -761,7 +760,7 @@ function draw(){
   G.fish.forEach(drawFish);
   // bullets
   ctx.save();
-  ctx.fillStyle = '#aefcff'; ctx.shadowColor = '#00e5ff'; ctx.shadowBlur = 10;
+  ctx.fillStyle = '#aefcff'; ctx.shadowColor = '#00e5ff'; ctx.shadowBlur = 0;
   G.bullets.forEach(function(b){
     ctx.beginPath(); ctx.arc(b.x,b.y,3.4,0,Math.PI*2); ctx.fill();
   });
@@ -780,7 +779,7 @@ function draw(){
   ctx.font = 'bold 13px Verdana'; ctx.textAlign = 'center';
   G.floats.forEach(function(p){
     ctx.globalAlpha = clamp(p.life,0,1);
-    ctx.fillStyle = p.col; ctx.shadowColor = p.col; ctx.shadowBlur = 8;
+    ctx.fillStyle = p.col; ctx.shadowColor = p.col; ctx.shadowBlur = 0;
     ctx.fillText(p.txt, p.x, p.y);
   });
   ctx.restore();

@@ -914,19 +914,19 @@ function render() {
   // bullets / projectiles
   for (const bl of bullets) {
     ctx.save(); ctx.translate(bl.x, bl.y);
-    if (bl.kind === "bullet") { ctx.fillStyle = "#ffe93d"; ctx.shadowColor = "#ffe93d"; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, TAU); ctx.fill(); }
+    if (bl.kind === "bullet") { ctx.fillStyle = "#ffe93d"; ctx.shadowColor = "#ffe93d"; ctx.shadowBlur = 0; ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, TAU); ctx.fill(); }
     else if (bl.kind === "net") { ctx.strokeStyle = "#bfefff"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, 10, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.moveTo(0, -10); ctx.lineTo(0, 10); ctx.stroke(); }
-    else if (bl.kind === "torpedo") { ctx.rotate(Math.atan2(bl.vy, bl.vx)); ctx.fillStyle = "#ff7a3d"; ctx.shadowColor = "#ff7a3d"; ctx.shadowBlur = 10; ctx.beginPath(); ctx.ellipse(0, 0, 11, 5, 0, 0, TAU); ctx.fill(); }
-    else if (bl.kind === "drill") { ctx.rotate(bl.spin || 0); ctx.fillStyle = "#d7f9ff"; ctx.shadowColor = "#22e6ff"; ctx.shadowBlur = 10; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-7, -6); ctx.lineTo(-7, 6); ctx.closePath(); ctx.fill(); }
+    else if (bl.kind === "torpedo") { ctx.rotate(Math.atan2(bl.vy, bl.vx)); ctx.fillStyle = "#ff7a3d"; ctx.shadowColor = "#ff7a3d"; ctx.shadowBlur = 0; ctx.beginPath(); ctx.ellipse(0, 0, 11, 5, 0, 0, TAU); ctx.fill(); }
+    else if (bl.kind === "drill") { ctx.rotate(bl.spin || 0); ctx.fillStyle = "#d7f9ff"; ctx.shadowColor = "#22e6ff"; ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-7, -6); ctx.lineTo(-7, 6); ctx.closePath(); ctx.fill(); }
     ctx.restore();
   }
   // laser beams
   for (const bm of [state.beam, state.fxBeam]) if (bm) { ctx.save(); ctx.strokeStyle = "rgba(255,61,240,.85)"; ctx.lineWidth = 5; ctx.shadowColor = "#ff3df0"; ctx.shadowBlur = 16; ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke(); ctx.restore(); }
   // particles / bolts / floaters
   for (const p of particles) {
-    if (p.kind === "coin") { ctx.save(); ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = "#ffe93d"; ctx.shadowColor = "#ffe93d"; ctx.shadowBlur = 6; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); ctx.restore(); }
+    if (p.kind === "coin") { ctx.save(); ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = "#ffe93d"; ctx.shadowColor = "#ffe93d"; ctx.shadowBlur = 0; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); ctx.restore(); }
     else if (p.kind === "spark") { ctx.save(); ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.col; ctx.fillRect(p.x - 1.6, p.y - 1.6, 3.2, 3.2); ctx.restore(); }
-    else if (p.kind === "bolt") { ctx.save(); ctx.strokeStyle = "#c8f6ff"; ctx.lineWidth = 2.4; ctx.shadowColor = "#22e6ff"; ctx.shadowBlur = 12; ctx.beginPath(); ctx.moveTo(p.x1, p.y1); const mx = (p.x1 + p.x2) / 2 + rand(-14, 14), my = (p.y1 + p.y2) / 2 + rand(-14, 14); ctx.lineTo(mx, my); ctx.lineTo(p.x2, p.y2); ctx.stroke(); ctx.restore(); }
+    else if (p.kind === "bolt") { ctx.save(); ctx.strokeStyle = "#c8f6ff"; ctx.lineWidth = 2.4; ctx.shadowColor = "#22e6ff"; ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(p.x1, p.y1); const mx = (p.x1 + p.x2) / 2 + rand(-14, 14), my = (p.y1 + p.y2) / 2 + rand(-14, 14); ctx.lineTo(mx, my); ctx.lineTo(p.x2, p.y2); ctx.stroke(); ctx.restore(); }
   }
   for (const f of floaters) { ctx.save(); ctx.globalAlpha = 1 - f.t / f.life; ctx.fillStyle = f.col; ctx.font = "900 19px Trebuchet MS, sans-serif"; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6; ctx.fillText(f.txt, f.x, f.y); ctx.restore(); }
   // turrets
@@ -996,7 +996,7 @@ canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
 /* ---------------- Resize / loop / entry ---------------- */
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, state.quality === "Low" ? 1.25 : state.quality === "Med" ? 2 : 3);
+  DPR = Math.min(window.devicePixelRatio || 1, state.quality === "Low" ? 1.25 : state.quality === "Med" ? 2 : 2);
   W = window.innerWidth; H = window.innerHeight;
   canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
