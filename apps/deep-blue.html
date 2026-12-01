@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'" />
-<meta name="robots" content="noindex, nofollow" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:" />
 <link rel="icon" href="data:," />
 <title>Deep Blue — Fish Shooting</title>
 <style>
@@ -133,7 +132,7 @@ h3{color:var(--cyan);letter-spacing:.1em;margin:14px 0 6px;font-size:14px}
 <!-- GAME -->
 <div id="gameWrap">
   <canvas id="game"></canvas>
-  <div class="pill" id="tlPills"><span>🪙 <b id="balVal">0</b></span><span style="color:var(--cyan)" id="instanceVal"></span><span style="color:var(--dim)" id="userVal"></span></div>
+  <div class="pill" id="tlPills"><span>🪙 <b id="balVal">0</b></span><span style="color:var(--dim)" id="userVal"></span></div>
   <div class="pill" id="poolPill">POOL <b id="poolVal">500</b></div>
   <div id="trBtns">
     <button class="icobtn" id="autoBtn" title="Auto-fire">A</button>
@@ -371,22 +370,12 @@ $("storeClose").addEventListener("click", () => $("storeOv").classList.remove("o
 const canvas = $("game"), ctx = canvas.getContext("2d");
 let W = 0, H = 0, DPR = 1;
 const BETS = [1, 2, 5, 10, 20, 50];
-const INSTANCE_SECONDS = 900;
-const BONUS_THRESHOLD = 100000;
-const BONUS_SECONDS = 75;
-const BONUS_COOLDOWN_MS = 7 * 24 * 3600 * 1000;
-const BONUS_TYPES = ["sword", "turtle", "shark", "shark", "gold"];
-const BONUS_KEY = "db_last_bonus_v3";
-function lastBonusAt() { try { return Number(localStorage.getItem(BONUS_KEY)) || 0; } catch (e) { return 0; } }
-function setLastBonus(ts) { try { localStorage.setItem(BONUS_KEY, String(ts)); } catch (e) {} }
 const state = {
   coins: 0, betIdx: 2, weapon: "bullet", time: 0, shake: 0, pool: 500,
   bossTimer: 20, bannerTimer: 0, freezeT: 0, freezeCd: 0, auto: false,
   lockOn: false, locked: null, crabTimer: rand(35, 60), laserTick: 0,
   beam: null, fxBeam: null, barrage: null, burst: null, boughtIn: false,
   quality: "High",
-  level: 1, instanceLeft: INSTANCE_SECONDS, instanceSec: INSTANCE_SECONDS,
-  tableWagered: 0, bonusT: 0, bonusSec: -1,
 };
 const WEAPON_ORDER = ["bullet", "volt", "laser", "net", "torpedo", "freeze", "drill"];
 const WEAPONS = {
@@ -436,9 +425,12 @@ const FISH_KEYS = Object.keys(SPECIES).filter((k) => k !== "fortune");
 const TOTAL_W = FISH_KEYS.reduce((s, k) => s + SPECIES[k].weight, 0);
 function pickType() { let r = Math.random() * TOTAL_W; for (const k of FISH_KEYS) { r -= SPECIES[k].weight; if (r <= 0) return k; } return "clown"; }
 
-function mulberry(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function fishSprite(def, frame, seed) {
-  const prand = mulberry(seed || 1234); // pattern spots/dots are FIXED per species (stable across swim frames — no flicker)
+// Deterministic seeded RNG (mulberry32) for skin patterns: same seed every
+// frame, so a species' spots/dots stay fixed to its body while it swims.
+function mulberry32(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function speciesSeed(def) { const s = def.body + "|" + def.pattern + "|" + def.r; let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+function fishSprite(def, frame) {
   const r = def.r, L = r * 2.6, Bd = r * (def.round ? 2.1 : 1.5);
   const pad = r * 1.1, w = Math.ceil((L + pad * 2) * SS), h = Math.ceil((Bd + pad * 2) * SS);
   const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -471,7 +463,7 @@ function fishSprite(def, frame, seed) {
   // pattern clipped to body
   g.save(); g.clip();
   if (def.pattern === "stripes" || def.pattern === "bands") { g.fillStyle = def.pc; g.globalAlpha = def.pattern === "stripes" ? 0.9 : 0.5; for (let i = 0; i < 3; i++) { const x = hx - L * (0.22 + i * 0.24); g.fillRect(x - r * 0.13, -Bd / 2, r * 0.26, Bd); } g.globalAlpha = 1; }
-  if (def.pattern === "spots" || def.pattern === "dots") { g.fillStyle = def.pc; for (let i = 0; i < 9; i++) { const x = -L * 0.4 + prand() * L * 0.78, y = -Bd * 0.32 + prand() * Bd * 0.64; g.beginPath(); g.arc(x, y, r * (def.pattern === "dots" ? 0.09 : 0.14), 0, TAU); g.fill(); } if (def.pattern === "dots") { g.shadowColor = def.pc; g.shadowBlur = 8; } }
+  if (def.pattern === "spots" || def.pattern === "dots") { const srand = mulberry32(speciesSeed(def)); const srandRange = (a, b) => a + srand() * (b - a); g.fillStyle = def.pc; for (let i = 0; i < 9; i++) { const x = srandRange(-L * 0.4, L * 0.38), y = srandRange(-Bd * 0.32, Bd * 0.32); g.beginPath(); g.arc(x, y, r * (def.pattern === "dots" ? 0.09 : 0.14), 0, TAU); g.fill(); } if (def.pattern === "dots") { g.shadowColor = def.pc; g.shadowBlur = 8; } }
   if (def.pattern === "armor" || def.pattern === "shell") { g.strokeStyle = def.pc; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(hx - L * (0.1 + i * 0.2), 0, Bd * (0.42 - i * 0.05), -1.1, 1.1); g.stroke(); } }
   if (def.pattern === "rings") { g.strokeStyle = def.pc; g.lineWidth = 1.6; for (let i = 0; i < 5; i++) { const x = hx - L * (0.12 + i * 0.17); g.beginPath(); g.moveTo(x, -Bd * 0.42); g.lineTo(x, Bd * 0.42); g.stroke(); } }
   if (def.pattern === "gills") { g.strokeStyle = def.pc; g.lineWidth = 2; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(hx - L * 0.16 - i * r * 0.16, 0, Bd * 0.34, -1, 1); g.stroke(); } }
@@ -532,7 +524,7 @@ function specialSprite(def, frame) {
   return c;
 }
 const SPRITES = {};
-for (const k of Object.keys(SPECIES)) { const d = SPECIES[k]; let seed = 7; for (const ch of k) seed = seed * 31 + ch.charCodeAt(0); SPRITES[k] = []; for (let f = 0; f < 4; f++) SPRITES[k].push(d.special ? specialSprite(d, f) : fishSprite(d, f, seed)); }
+for (const k of Object.keys(SPECIES)) { const d = SPECIES[k]; SPRITES[k] = []; for (let f = 0; f < 4; f++) SPRITES[k].push(d.special ? specialSprite(d, f) : fishSprite(d, f)); }
 
 /* ---------------- Background (top-down reef, pre-rendered) ---------------- */
 let bgCanvas = null;
@@ -613,62 +605,6 @@ function bossPoints() {
   return [{ x: boss.x, y: boss.y, r: 62 }, { x: boss.x - boss.dir * 62, y: boss.y, r: 38 }];
 }
 
-/* ---------------- Table instance refresh ----------------
-   One table instance runs INSTANCE_SECONDS, then the table is
-   cleared and a fresh instance starts at the next level: new
-   background layout, new fish, no active boss or projectiles.
-   Player balance, jackpot pool, weapon and bet carry over.   */
-function refreshInstance() {
-  state.level++;
-  state.instanceLeft = INSTANCE_SECONDS;
-  state.instanceSec = INSTANCE_SECONDS;
-  fishes.length = 0; bullets.length = 0; nets.length = 0;
-  particles.length = 0; floaters.length = 0;
-  boss = null;
-  state.locked = null; state.beam = null; state.fxBeam = null;
-  state.barrage = null; state.burst = null; state.freezeT = 0;
-  state.bossTimer = 20; state.crabTimer = rand(35, 60);
-  spawnT = 0; schoolT = 6;
-  for (const t of turrets) if (!t.isPlayer) t.coins = 1000;
-  buildBackground();
-  for (let i = 0; i < 12; i++) { const f = spawnFish(); f.x = rand(40, Math.max(41, W - 40)); f.y = rand(40, Math.max(41, H - 40)); }
-  showBanner("NEW TABLE — LEVEL " + state.level, 2.6);
-  tick("Table refreshed — fresh instance, level " + state.level + ". Balance and pool carried over.");
-  refreshHUD();
-}
-
-/* ---------------- Bonus round ----------------
-   Trigger: BONUS_THRESHOLD in total table wagering since the last
-   bonus, and at least BONUS_COOLDOWN_MS since the last bonus.
-   During the round: BONUS_SECONDS long, the bet is locked at the
-   value in effect when the round started, shots are not charged,
-   and only high-value species below boss tier are on the table.
-   The table-instance clock pauses for the duration.             */
-function spawnBonusFish() {
-  const f = spawnFish(BONUS_TYPES[randi(0, BONUS_TYPES.length - 1)]);
-  f.scale = rand(1.25, 1.5);
-  return f;
-}
-function startBonus() {
-  state.bonusT = BONUS_SECONDS; state.bonusSec = BONUS_SECONDS;
-  state.tableWagered = 0; setLastBonus(Date.now());
-  fishes.length = 0; bullets.length = 0; nets.length = 0;
-  boss = null; state.locked = null; state.beam = null; state.fxBeam = null;
-  state.barrage = null; state.burst = null;
-  for (let i = 0; i < 16; i++) { const f = spawnBonusFish(); f.x = rand(40, Math.max(41, W - 40)); f.y = rand(40, Math.max(41, H - 40)); }
-  showBanner("BONUS ROUND — FREE SHOTS", 3);
-  tick("Bonus round: " + BONUS_SECONDS + " seconds of free shots at your locked bet — high-value fish only.");
-  refreshHUD();
-}
-function endBonus() {
-  state.bonusT = 0; state.bonusSec = -1;
-  fishes.length = 0; bullets.length = 0; nets.length = 0;
-  for (let i = 0; i < 12; i++) { const f = spawnFish(); f.x = rand(40, Math.max(41, W - 40)); f.y = rand(40, Math.max(41, H - 40)); }
-  showBanner("BONUS OVER", 2);
-  tick("Bonus round over — normal table resumed.");
-  refreshHUD();
-}
-
 /* ---------------- FX helpers ---------------- */
 function showBanner(txt, secs) { const b = $("banner"); b.textContent = txt; b.style.opacity = 1; state.bannerTimer = secs || 2; }
 let tickerMsg = "", tickerT = 0;
@@ -725,20 +661,14 @@ function fortuneEffect(seat, baseBet) {
 
 /* ---------------- Firing ---------------- */
 const pointer = { x: 0, y: 0, down: false };
-const keys = { space: false, up: false, down: false, left: false, right: false };
-const kbAim = { x: 0, y: 0, active: false };
 function fireBullet(t, ang, snap) {
   bullets.push({ x: t.x + Math.cos(ang) * 26, y: t.y + Math.sin(ang) * 26, vx: Math.cos(ang) * 620, vy: Math.sin(ang) * 620, seat: snap.seat, wasPlayer: snap.wasPlayer, bet: snap.bet, baseBet: snap.baseBet, kind: "bullet", r: 4 });
 }
 function spend(t, mult) { // returns snapshot or null if seat can't pay
   const b = seatBet(t), cost = b * mult;
-  // Bonus round: shots are not charged, but the snapshot carries the
-  // locked bet value so damage and payout use the standard model.
-  if (state.bonusT > 0) return { seat: t, wasPlayer: t.isPlayer, bet: cost, baseBet: b };
   if (t.isPlayer) { if (state.coins < cost) return null; state.coins -= cost; refreshHUD(); queueSave(); }
   else { if (t.coins < cost) return null; t.coins -= cost; }
   chargePool(cost);
-  state.tableWagered += cost;
   return { seat: t, wasPlayer: t.isPlayer, bet: cost, baseBet: b };
 }
 function fireWeapon(t, ang) {
@@ -841,30 +771,14 @@ function updateBullets(dt) {
 let spawnT = 0, schoolT = 6;
 function update(dt) {
   state.time += dt;
-  if (state.bonusT > 0) {
-    state.bonusT -= dt;
-    const bsec = Math.max(0, Math.ceil(state.bonusT));
-    if (bsec !== state.bonusSec) { state.bonusSec = bsec; refreshHUD(); }
-    if (state.bonusT <= 0) endBonus();
-  } else if (state.boughtIn) {
-    state.instanceLeft -= dt;
-    const sec = Math.max(0, Math.ceil(state.instanceLeft));
-    if (sec !== state.instanceSec) { state.instanceSec = sec; refreshHUD(); }
-    if (state.instanceLeft <= 0) refreshInstance();
-    else if (state.tableWagered >= BONUS_THRESHOLD && Date.now() - lastBonusAt() >= BONUS_COOLDOWN_MS) startBonus();
-  }
   if (state.bannerTimer > 0) { state.bannerTimer -= dt; if (state.bannerTimer <= 0) $("banner").style.opacity = 0; }
   if (tickerT > 0) { tickerT -= dt; if (tickerT <= 0) $("ticker").textContent = ""; }
   if (state.freezeCd > 0) state.freezeCd -= dt;
   const fscale = state.freezeT > 0 ? 0.22 : 1; if (state.freezeT > 0) state.freezeT -= dt;
-  if (state.bonusT > 0) {
-    spawnT -= dt; if (spawnT <= 0 && fishes.length < 44) { spawnBonusFish(); spawnT = rand(0.25, 0.55); }
-  } else {
-    spawnT -= dt; if (spawnT <= 0 && fishes.length < 34) { spawnFish(); spawnT = rand(0.5, 1.1); }
-    schoolT -= dt; if (schoolT <= 0) { spawnSchool(); schoolT = rand(9, 16); }
-    state.crabTimer -= dt; if (state.crabTimer <= 0) { spawnFish("fortune"); state.crabTimer = rand(35, 60); }
-    state.bossTimer -= dt; if (state.bossTimer <= 0 && !boss) { spawnBoss(); state.bossTimer = rand(38, 62); }
-  }
+  spawnT -= dt; if (spawnT <= 0 && fishes.length < 34) { spawnFish(); spawnT = rand(0.5, 1.1); }
+  schoolT -= dt; if (schoolT <= 0) { spawnSchool(); schoolT = rand(9, 16); }
+  state.crabTimer -= dt; if (state.crabTimer <= 0) { spawnFish("fortune"); state.crabTimer = rand(35, 60); }
+  state.bossTimer -= dt; if (state.bossTimer <= 0 && !boss) { spawnBoss(); state.bossTimer = rand(38, 62); }
   // fish swim (curved paths, any direction)
   for (let i = fishes.length - 1; i >= 0; i--) {
     const f = fishes[i];
@@ -890,26 +804,15 @@ function update(dt) {
     b.y = b.baseY + Math.sin(b.phase * 0.9) * H * 0.10;
     if ((b.vx > 0 && b.x > W + 220) || (b.vx < 0 && b.x < -220)) { showBanner(b.name + " ESCAPED", 1.6); boss = null; }
   }
-  // keyboard aim point (arrow keys); mouse aim takes over on pointer movement
-  if (kbAim.active) {
-    const kbSpeed = 460;
-    if (keys.left) kbAim.x -= kbSpeed * dt;
-    if (keys.right) kbAim.x += kbSpeed * dt;
-    if (keys.up) kbAim.y -= kbSpeed * dt;
-    if (keys.down) kbAim.y += kbSpeed * dt;
-    kbAim.x = clamp(kbAim.x, 0, W); kbAim.y = clamp(kbAim.y, 0, H);
-  }
   // turrets
   for (const t of turrets) {
     t.x = t.fx * W; t.y = t.fy * H;
     if (t.edge === "bottom") t.y = H - 26; if (t.edge === "top") t.y = 26; if (t.edge === "left") t.x = 26; if (t.edge === "right") t.x = W - 26;
     t.cool -= dt;
     if (t.isPlayer) {
-      const aimX = kbAim.active ? kbAim.x : pointer.x;
-      const aimY = kbAim.active ? kbAim.y : pointer.y;
       if (state.lockOn && state.locked && !state.locked.dead) { t.angle = Math.atan2(state.locked.y - t.y, state.locked.x - t.x); pointer.x = state.locked.x; pointer.y = state.locked.y; }
-      else t.angle = Math.atan2(aimY - t.y, aimX - t.x);
-      const firing = pointer.down || keys.space || state.auto;
+      else t.angle = Math.atan2(pointer.y - t.y, pointer.x - t.x);
+      const firing = pointer.down || state.auto;
       if (firing && state.boughtIn) {
         if (state.weapon === "laser") laserDamage(t, dt);
         else if (t.cool <= 0 && fireWeapon(t, t.angle)) t.cool = state.auto && state.weapon === "bullet" ? 0.09 : 0.135;
@@ -1037,17 +940,6 @@ function render() {
     ctx.save(); ctx.translate(t.x, t.y); ctx.fillStyle = "#eaf7ff"; ctx.font = "800 10px Trebuchet MS, sans-serif"; ctx.textAlign = "center";
     ctx.fillText(t.isPlayer ? "YOU" : fmt(t.coins), 0, t.edge === "bottom" ? -28 : 32); ctx.restore();
   }
-  // player aim reticle (mouse cursor position, or arrow-key aim point)
-  {
-    const aimX = kbAim.active ? kbAim.x : pointer.x;
-    const aimY = kbAim.active ? kbAim.y : pointer.y;
-    ctx.save(); ctx.strokeStyle = kbAim.active ? "#b6ff2e" : "#22e6ff"; ctx.lineWidth = 1.8; ctx.shadowColor = kbAim.active ? "#b6ff2e" : "#22e6ff"; ctx.shadowBlur = 6;
-    ctx.beginPath(); ctx.arc(aimX, aimY, 11, 0, TAU); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(aimX - 17, aimY); ctx.lineTo(aimX - 5, aimY); ctx.moveTo(aimX + 5, aimY); ctx.lineTo(aimX + 17, aimY);
-    ctx.moveTo(aimX, aimY - 17); ctx.lineTo(aimX, aimY - 5); ctx.moveTo(aimX, aimY + 5); ctx.lineTo(aimX, aimY + 17);
-    ctx.stroke(); ctx.restore();
-  }
   if (state.freezeT > 0) { ctx.save(); ctx.fillStyle = "rgba(160,225,255,0.13)"; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = "rgba(220,245,255,0.5)"; ctx.lineWidth = 6; ctx.strokeRect(0, 0, W, H); ctx.restore(); }
   ctx.restore();
 }
@@ -1057,23 +949,14 @@ function refreshHUD() {
   $("balVal").textContent = fmt(state.coins);
   $("poolVal").textContent = fmt(state.pool);
   $("betVal").textContent = bet();
-  const sec = Math.max(0, Math.ceil(state.instanceLeft));
-  if (state.bonusT > 0) {
-    const bsec = Math.max(0, Math.ceil(state.bonusT));
-    $("instanceVal").textContent = "BONUS · " + Math.floor(bsec / 60) + ":" + String(bsec % 60).padStart(2, "0") + " FREE SHOTS";
-    $("instanceVal").style.color = "#ffe93d";
-  } else {
-    $("instanceVal").textContent = "TABLE " + state.level + " · " + Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
-    $("instanceVal").style.color = "";
-  }
   const w = WEAPONS[state.weapon];
   $("weaponBtn").textContent = w.icon + " " + w.name + " ·" + w.cost + "×";
   $("userVal").textContent = currentUser ? currentUser.name : "";
 }
 function cycleWeapon() { const i = WEAPON_ORDER.indexOf(state.weapon); state.weapon = WEAPON_ORDER[(i + 1) % WEAPON_ORDER.length]; if (state.weapon !== "laser") state.beam = null; refreshHUD(); }
 $("weaponBtn").addEventListener("click", (e) => { e.stopPropagation(); ensureAudio(); cycleWeapon(); });
-$("betMinus").addEventListener("click", (e) => { e.stopPropagation(); if (state.bonusT > 0) return; state.betIdx = Math.max(0, state.betIdx - 1); refreshHUD(); });
-$("betPlus").addEventListener("click", (e) => { e.stopPropagation(); if (state.bonusT > 0) return; state.betIdx = Math.min(BETS.length - 1, state.betIdx + 1); refreshHUD(); });
+$("betMinus").addEventListener("click", (e) => { e.stopPropagation(); state.betIdx = Math.max(0, state.betIdx - 1); refreshHUD(); });
+$("betPlus").addEventListener("click", (e) => { e.stopPropagation(); state.betIdx = Math.min(BETS.length - 1, state.betIdx + 1); refreshHUD(); });
 $("autoBtn").addEventListener("click", (e) => { e.stopPropagation(); state.auto = !state.auto; e.currentTarget.classList.toggle("on", state.auto); });
 $("lockBtn").addEventListener("click", (e) => { e.stopPropagation(); state.lockOn = !state.lockOn; if (!state.lockOn) state.locked = null; e.currentTarget.classList.toggle("on", state.lockOn); });
 $("muteBtn").addEventListener("click", (e) => { e.stopPropagation(); muted = !muted; ensureAudio(); });
@@ -1081,25 +964,10 @@ $("payBtn2").addEventListener("click", (e) => { e.stopPropagation(); $("payOv").
 $("payClose").addEventListener("click", () => $("payOv").classList.remove("on"));
 window.addEventListener("keydown", (e) => {
   if (!$("gameWrap").classList.contains("on")) return;
-  if (e.code === "Space") { e.preventDefault(); ensureAudio(); keys.space = true; return; }
-  const arrow = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[e.key];
-  if (arrow) {
-    e.preventDefault(); ensureAudio();
-    if (!kbAim.active) { kbAim.active = true; kbAim.x = pointer.x; kbAim.y = pointer.y; }
-    keys[arrow] = true;
-    return;
-  }
   if (e.key === "w" || e.key === "W" || e.key === "Tab") { e.preventDefault(); cycleWeapon(); }
-  if (state.bonusT > 0) return;
   if (e.key === "-") { state.betIdx = Math.max(0, state.betIdx - 1); refreshHUD(); }
   if (e.key === "+" || e.key === "=") { state.betIdx = Math.min(BETS.length - 1, state.betIdx + 1); refreshHUD(); }
 });
-window.addEventListener("keyup", (e) => {
-  if (e.code === "Space") { e.preventDefault(); keys.space = false; if (state.beam && !pointer.down && !state.auto) state.beam = null; }
-  const arrow = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[e.key];
-  if (arrow) { e.preventDefault(); keys[arrow] = false; }
-});
-window.addEventListener("blur", () => { keys.space = false; keys.up = false; keys.down = false; keys.left = false; keys.right = false; });
 /* Paytable (built with DOM/textContent — no user data involved) */
 (function buildPaytable() {
   const NAMES = { clown: "Clownfish", fry: "Golden Fry", tang: "Blue Tang", angel: "Angelfish", puffer: "Pufferfish", seahorse: "Seahorse", jelly: "Jellyfish", crab: "Crab", sword: "Swordfish", turtle: "Sea Turtle", shark: "Shark", gold: "Golden Fish" };
@@ -1110,24 +978,17 @@ window.addEventListener("blur", () => { keys.space = false; keys.up = false; key
   tbl("WEAPONS", Object.keys(WEAPONS).map((k) => [WEAPONS[k].name, WEAPONS[k].cost + "× bet"]));
   const p = document.createElement("p"); p.textContent = "Fortune Crab ×10 — rare golden crab; catching it triggers a Bomb, Drill Barrage, or Laser Burst. Jackpot pool: " + Math.round(POOL_CUT * 100) + "% of every shot feeds the pool; boss kills pay the killer 25% of the pool. Payout rate: " + Math.round(TARGET_RTP * 100) + "% · virtual credits only.";
   body.appendChild(p);
-  const p2 = document.createElement("p"); p2.textContent = "Controls — Aim with the mouse cursor or the arrow keys (either works, switch any time). Fire by holding Space, or by holding the mouse / touch down. W or Tab cycles weapons; − and + change the bet. Tables: each table instance runs 15 minutes, then the table refreshes into a fresh level — balance and jackpot pool carry over.";
-  body.appendChild(p2);
-  const p3 = document.createElement("p"); p3.textContent = "Bonus Round — rare: it takes " + fmt(BONUS_THRESHOLD) + " coins wagered at the table to trigger, and it can occur at most once every 7 days per table. For " + BONUS_SECONDS + " seconds every seat fires free shots at the bet locked in when the round started, and the table fills with high-value fish only: Swordfish ×12, Sea Turtle ×15, Shark ×25, Golden Fish ×50.";
-  body.appendChild(p3);
 })();
 
-/* ---------------- Input (mouse + touch + keyboard) ----------------
-   Aim: mouse cursor or arrow keys (either, switchable at any time).
-   Fire: hold Space, or hold pointer / touch. Auto-fire optional.  */
+/* ---------------- Input (mouse + touch) ---------------- */
 function canvasPos(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 canvas.addEventListener("pointerdown", (e) => {
   ensureAudio();
-  kbAim.active = false;
   const p = canvasPos(e); pointer.x = p.x; pointer.y = p.y; pointer.down = true;
   if (state.lockOn) { let best = null, bd = 1e9; for (const f of fishes) { const d = Math.hypot(f.x - p.x, f.y - p.y); if (d < bd) { bd = d; best = f; } } if (best && bd < 130) state.locked = best; }
   canvas.setPointerCapture(e.pointerId);
 });
-canvas.addEventListener("pointermove", (e) => { kbAim.active = false; const p = canvasPos(e); pointer.x = p.x; pointer.y = p.y; });
+canvas.addEventListener("pointermove", (e) => { const p = canvasPos(e); pointer.x = p.x; pointer.y = p.y; });
 function endPointer() { pointer.down = false; if (state.beam) state.beam = null; }
 canvas.addEventListener("pointerup", endPointer);
 canvas.addEventListener("pointercancel", endPointer);
@@ -1152,10 +1013,8 @@ function loop(ts) {
 function enterGame() {
   showScreen("game");
   state.boughtIn = true;
-  pointer.x = W / 2; pointer.y = H / 3; kbAim.x = pointer.x; kbAim.y = pointer.y; kbAim.active = false;
   if (currentUser) currentUser.balance = Math.floor(state.coins);
   refreshHUD();
-  tick("Aim: mouse or arrow keys · Fire: hold SPACE (or mouse/touch) · Table refreshes every 15 min");
   if (!fishes.length) { for (let i = 0; i < 12; i++) { const f = spawnFish(); f.x = rand(40, W - 40); f.y = rand(40, H - 40); } }
 }
 /* Restore session (account stays logged in across reloads on this device) */
@@ -1166,67 +1025,5 @@ function enterGame() {
   requestAnimationFrame(loop);
 })();
 </script>
-
-<!-- RNG ATTENTION ALERTS (Real Ninjas Games): poker turn alerts from another window.
-     Delimited block only: banner + message listener + countdown. No game logic touched. -->
-<div id="rngAttBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999;background:linear-gradient(90deg,#b31b29,#e63946);color:#fff;padding:12px 16px;align-items:center;gap:12px;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.6)">
-  <b style="font-size:16px">Your turn at the poker table</b>
-  <b id="rngAttCount" style="color:#ffd166;font-size:16px"></b>
-  <span style="flex:1"></span>
-  <button id="rngAttBack" style="background:linear-gradient(90deg,#c99327,#ffd166);color:#1c1204;font-weight:900;border:none;border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit">Back to Table</button>
-</div>
-<script>
-(function(){
-  "use strict";
-  var banner = document.getElementById("rngAttBanner"), count = document.getElementById("rngAttCount");
-  var deadline = 0, bc = null, interacted = false, audioCtx = null;
-  try { bc = new BroadcastChannel("rng_attention_v1"); } catch (e) {}
-  document.addEventListener("pointerdown", function(){ interacted = true; }, { once: true });
-  function validate(d){
-    if (!d || typeof d !== "object") return null;
-    if (["turn","newhand","clear","back"].indexOf(d.type) < 0) return null;
-    var dl = Number(d.deadline); if (!isFinite(dl)) dl = 0;
-    var now = Date.now();
-    if (dl > now + 65000) dl = now + 60000;
-    if (dl < now - 5000) dl = 0;
-    return { type: d.type, deadline: dl };
-  }
-  function beep(){
-    if (!interacted) return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.frequency.value = 880; g.gain.value = 0.1;
-      o.connect(g); g.connect(audioCtx.destination); o.start();
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18); o.stop(audioCtx.currentTime + 0.2);
-    } catch (e) {}
-  }
-  function tick(){
-    if (!deadline) return;
-    var left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
-    count.textContent = "0:" + String(left).padStart(2, "0") + " left";
-    if (left <= 0) { banner.style.display = "none"; deadline = 0; return; }
-    setTimeout(tick, 500);
-  }
-  function onData(d){
-    var v = validate(d); if (!v) return;
-    if (v.type === "turn" || v.type === "newhand") { deadline = v.deadline || (Date.now() + 60000); banner.style.display = "flex"; beep(); tick(); }
-    if (v.type === "clear") { banner.style.display = "none"; deadline = 0; }
-  }
-  if (bc) bc.addEventListener("message", function(ev){ if (ev.origin && ev.origin !== location.origin) return; onData(ev.data); });
-  window.addEventListener("storage", function(ev){
-    if (ev.key !== "rng_attention_event" || !ev.newValue) return;
-    try { onData(JSON.parse(ev.newValue)); } catch (e) {}
-  });
-  document.getElementById("rngAttBack").addEventListener("click", function(){
-    var msg = { type: "back", ts: Date.now() };
-    try { if (bc) bc.postMessage(msg); } catch (e) {}
-    try { localStorage.setItem("rng_attention_event", JSON.stringify(msg)); } catch (e) {}
-    banner.style.display = "none"; deadline = 0;
-    try { if (window.opener && !window.opener.closed) window.opener.focus(); } catch (e) {}
-  });
-})();
-</script>
-<!-- /RNG ATTENTION ALERTS -->
 </body>
 </html>
