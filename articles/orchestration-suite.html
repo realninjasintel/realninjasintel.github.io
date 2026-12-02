@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'">
+<title>You Can&#x27;t Manage What You Can&#x27;t See — Real Ninjas Intelligence</title>
+<meta name="description" content="The orchestration suite: a task manager for the age of AI agents.">
+<style>
+  :root{--bg:#0a0e14;--card:#111826;--line:#22304a;--text:#e8edf5;--muted:#9fb0c7;--gold:#f5b921;--accent:#3b82f6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.65}
+  .wrap{max-width:760px;margin:0 auto;padding:32px 20px 56px}
+  .brand{font-size:13px;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+  .brand a{color:var(--gold);text-decoration:none}
+  h1{font-size:32px;line-height:1.25;margin:22px 0 8px}
+  .subtitle{color:var(--muted);font-size:17px;font-style:italic;margin-bottom:6px}
+  .kicker{color:#6f8199;font-size:13px;letter-spacing:1px;margin-bottom:26px}
+  h2{font-size:22px;margin:34px 0 10px}
+  p{margin:12px 0;color:#dbe4f0}
+  ul{margin:12px 0 12px 22px}
+  li{margin:8px 0;color:#dbe4f0}
+  hr{border:none;border-top:1px solid var(--line);margin:30px 0}
+  strong{color:var(--text)}
+  a{color:var(--accent)}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:40px;border-top:1px solid var(--line);padding-top:20px}
+  footer a{color:#9fb0c7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="brand"><a href="../index.html">Real Ninjas Intelligence</a> · The Wire</p>
+  <h1>You Can&#x27;t Manage What You Can&#x27;t See</h1>
+  <p class="subtitle">The orchestration suite: a task manager for the age of AI agents.</p>
+  <p class="kicker">THE WIRE · ISSUE 01 · DECEMBER 2026</p>
+  <hr>
+  <p>Every computer user learns the same move. Something freezes, something eats the machine alive, something runs that shouldn&#x27;t — and you open the task manager. Processes, laid out in rows. What each one is doing. What it&#x27;s consuming. And the button that ends it.</p>
+  <p>Now ask a simpler question: where is that screen for your AI agents?</p>
+  <p>It doesn&#x27;t exist. You type a prompt, and the work vanishes into a black box. Behind that one instruction, the agent may spawn other agents. It calls tools and services you didn&#x27;t name. It queues jobs, retries failures, hands pieces of the task sideways to things you wouldn&#x27;t know by name. Minutes or hours later it hands you an answer, and the entire middle — the part where the work actually happened — is invisible.</p>
+  <p>You are asked to trust it. Trust is not a management strategy.</p>
+  <h2>Longitude</h2>
+  <p>The orchestration suite we&#x27;re building at Real Ninjas Intelligence starts from a principle we call <strong>longitude</strong>: at any moment, you should be able to point at any piece of work in flight and know exactly where it sits.</p>
+  <p>What is it doing right now? What spawned it? What is it waiting on? What has it touched? How much machine is it eating, and is it crowding out everything else on the box? A normal task manager answers those questions for programs. The suite answers them for agent work — every agent and every task rendered as a visible process, with live status, resource draw, queue position, and controls that work: pause it, stop it, hold it in queue until the machine breathes again.</p>
+  <p>That last part is not decoration. Anyone who has run serious agent work on a real machine has watched it pile up — renders, scans, builds, all grinding at once until the box itself starts to fail. The suite treats machine health as a first-class signal: when a task starts degrading the system it runs on, it gets paused and queued behind what&#x27;s already running, and it resumes when there&#x27;s room. Automatically, visibly, and with the reason on the screen.</p>
+  <h2>The sideways problem</h2>
+  <p>There is a term in security for the thing defenders fear most inside a network: <strong>lateral movement</strong> — the invisible sideways spread from machine to machine after the first foothold. It&#x27;s dangerous precisely because nobody sees it happen.</p>
+  <p>Agent work has the same shape. The visible step is the prompt. The real activity is sideways: agent to subagent, tool to tool, service to service, handoff to handoff. Each hop is small. The sum is your entire operation, moving through the dark.</p>
+  <p>The suite renders that movement. Hops become lines on a map. A handoff between agents isn&#x27;t a rumor — it&#x27;s a tracked event carrying what was handed over: the task state, the decisions already made, the artifacts produced, the questions still open. And the suite works across the major AI platforms rather than inside one vendor&#x27;s walls, because real work already does.</p>
+  <p>One more design rule, and it&#x27;s load-bearing: the suite does not fake a connection. Where no live link between systems exists, it doesn&#x27;t pretend one does — it shows you the handoff and puts the packet in your hands. An honest map beats a confident fiction, every time.</p>
+  <h2>Why now</h2>
+  <p>Agents are being handed real work — code, money, publishing, research, operations. The gap between what they do and what their owners can see is now the riskiest surface in the whole stack. Not the model&#x27;s answers. The invisible middle.</p>
+  <p>We built the first pieces of this suite to run our own operation, after nights of watching a loaded machine and an opaque chat make ordinary background work feel like something was wrong with the system — when the only thing wrong was that none of it could be seen.</p>
+  <p>The fix was embarrassingly simple to name and hard to build: show everything.</p>
+  <p>That&#x27;s the suite. It&#x27;s in active development, and it is where Real Ninjas Intelligence is placing its biggest bet.</p>
+  <hr>
+  <footer>
+    <p><a href="../index.html">← Back to Real Ninjas Intelligence</a></p>
+    <p style="margin-top:8px">The Wire is Real Ninjas Intelligence's dispatch on building AI systems you can verify.</p>
+  </footer>
+</div>
+</body>
+</html>
