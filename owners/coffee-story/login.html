@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coffee Story Owner Login | Real Ninjas Intelligence</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#0b0e13;color:#e8ecf1;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:48px 20px 64px}h1{font-size:2rem;margin:.2em 0 .3em}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:#7fd4ff}
+.btn{display:inline-block;background:#7fd4ff;color:#08131c;font-weight:600;padding:.55em 1.1em;border-radius:999px;text-decoration:none;border:0;cursor:pointer;font-size:1rem}
+a{color:#7fd4ff}footer{margin-top:48px;color:#7c8794;font-size:.9rem}
+form{margin-top:22px}label{display:block;font-size:.9rem;color:#aeb9c6;margin:0 0 .4em}
+input{width:100%;max-width:340px;background:#12161d;border:1px solid #232b36;border-radius:10px;color:#e8ecf1;padding:.6em .8em;font-size:1rem;margin:0 0 14px;display:block}
+.err{color:#ff9c9c;margin:0 0 14px}
+</style></head>
+<body><div class="wrap">
+<div class="eyebrow">Real Ninjas Intelligence · Owners</div><h1>Coffee Story — Owner Login</h1>
+<form id="login">
+<label for="pw">Password</label>
+<p class="err" id="err" hidden>Incorrect password.</p>
+<input type="password" id="pw" autocomplete="current-password">
+<button class="btn" type="submit">Log in</button>
+</form>
+<footer><a href="./">Coffee Story owners page</a> · <a href="../../">Real Ninjas Intelligence home</a></footer>
+<script>
+document.getElementById('login').addEventListener('submit',function(e){
+e.preventDefault();
+if(document.getElementById('pw').value==='P4$$w0rd!!1'){window.location.href='../../heatmap/coffee-story/';}
+else{document.getElementById('err').hidden=false;}
+});
+</script>
+</div></body></html>
