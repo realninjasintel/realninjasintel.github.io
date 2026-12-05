@@ -106,14 +106,6 @@ a.btn{display:inline-block;text-decoration:none}
 .snap-card{background:var(--panel);border:1px solid var(--line-strong);border-radius:20px;padding:24px}
 .snap-card h3{font-size:20px;margin:0 0 2px}
 .snap-kind{color:var(--cyan);font-size:12px;letter-spacing:2px;margin:0 0 10px}
-.snap-card.card-verifier{--card-accent:#ffb020}
-.snap-card.card-suite{--card-accent:#a78bfa}
-.card-verifier,.card-suite{box-shadow:inset 0 3px 0 0 var(--card-accent)}
-.card-verifier h3,.card-suite h3{color:var(--card-accent)}
-.card-verifier .snap-kind,.card-suite .snap-kind{color:var(--card-accent)}
-.card-verifier .btn.secondary,.card-suite .btn.secondary{border-color:var(--card-accent);color:var(--card-accent)}
-.card-verifier .snap-actions a,.card-suite .snap-actions a{color:var(--card-accent)}
-.card-verifier .demo-frame,.card-suite .demo-frame{border-color:var(--card-accent)}
 .snap-card p{color:var(--muted)}
 .snap-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
 .demo-slot{margin-top:14px}
@@ -258,19 +250,19 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
           <p>A checkout protocol that replaces bloated payment flows with compact, signed, checksummed payment-intent packets — rendered and approved on the buyer’s device before anything settles. In a live PayPal sandbox capture, it used 2.24× fewer tokens than the conventional flow.</p>
           <p class="snap-actions"><a class="btn secondary" href="https://youtu.be/JwyQO3W24Qc" target="_blank" rel="noopener">Watch the demo</a><a class="btn secondary" href="https://github.com/realninjasintel/compact-checkout" target="_blank" rel="noopener">Public repo</a></p>
         </article>
-        <article class="snap-card card-verifier">
+        <article class="snap-card">
           <h3>AI Output Verifier</h3>
           <p class="snap-kind">Verification suite</p>
           <p>AI answers sound confident whether they are right or not. The Verifier checks the claims inside AI output before you act on them — and it is built into the Real Ninjas capabilities suite.</p>
           <div class="demo-slot" data-demo="apps/ai-output-verifier.html" data-title="AI Output Verifier demo"></div>
           <p class="snap-actions"><a href="apps/orchestration-suite.html">Open the full suite →</a></p>
         </article>
-        <article class="snap-card card-suite">
+        <article class="snap-card">
           <h3>Capabilities Orchestration Suite</h3>
           <p class="snap-kind">Agent orchestration</p>
           <p>AI agents now do real work across a dozen tools at once — and most of it happens where nobody can see it. The suite gives you one place to watch every agent&rsquo;s work, direct it, and hand it off cleanly.</p>
-          <div class="demo-slot" data-demo="apps/orchestration-suite.html" data-title="Capabilities Orchestration Suite demo"></div>
-          <p class="snap-actions"><a href="apps/orchestration-suite.html">Open the full suite →</a></p>
+          <div class="demo-slot" data-demo="apps/ai-output-verifier.html" data-title="AI Output Verifier demo"></div>
+          <p class="snap-actions"><a href="apps/ai-output-verifier.html">Open the AI Output Verifier →</a></p>
         </article>
         <article class="snap-card">
           <div style="display:flex;align-items:center;gap:14px">
