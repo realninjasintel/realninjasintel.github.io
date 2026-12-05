@@ -5,12 +5,22 @@
 .wrap{max-width:880px;margin:0 auto;padding:48px 20px 64px}h1{font-size:2rem;margin:.2em 0 .3em}h2{font-size:1.25rem;margin:0 0 .5em}
 .eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:#7fd4ff}
 .intro{font-size:1.08rem;margin:18px 0 26px}
-.card{background:#12161d;border:1px solid #232b36;border-radius:14px;padding:22px;max-width:520px;margin:0 auto 18px}
+.card{background:#12161d;border:1px solid #232b36;border-radius:14px;padding:18px;max-width:420px;margin:0 auto 16px}
 .btn{display:block;width:100%;background:#7fd4ff;color:#08131c;font-weight:600;padding:.8em 1.1em;min-height:48px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;font-size:1rem}
 a{color:#7fd4ff}footer{margin-top:48px;color:#7c8794;font-size:.9rem;text-align:center}
 form{margin-top:6px}label{display:block;font-size:.9rem;color:#aeb9c6;margin:0 0 .4em}
-input{width:100%;background:#0b0e13;border:1px solid #232b36;border-radius:10px;color:#e8ecf1;padding:.75em .9em;font-size:16px;min-height:48px;margin:0 0 14px;display:block}
-@media (max-width:600px){.wrap{padding:28px 14px 48px}.card{padding:18px 16px}h1{font-size:1.7rem}}
+input{width:100%;background:#0b0e13;border:1px solid #232b36;border-radius:10px;color:#e8ecf1;padding:.75em .9em;font-size:16px;min-height:48px;margin:0 0 12px;display:block}
+.pw-wrap{position:relative;margin:0 0 12px}
+.pw-wrap input{margin:0;padding-right:52px}
+.pw-toggle{position:absolute;right:4px;top:0;height:48px;width:44px;background:none;border:0;color:#aeb9c6;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.social{margin-top:14px;display:grid;gap:10px}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:.7em 1em;border-radius:999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #232b36;background:#12161d;color:#e8ecf1}
+.social-btn .glyph{font-weight:700;font-size:1.15rem;line-height:1}
+.social-btn.google{background:#fff;color:#3c4043;border-color:#dadce0}
+.social-btn.google .glyph{color:#4285F4}
+.social-btn.facebook{background:#1877F2;color:#fff;border-color:#1877F2}
+.social-btn.apple{background:#000;color:#fff;border-color:#333}
+@media (max-width:600px){.wrap{padding:28px 14px 48px}.card{padding:16px 14px}h1{font-size:1.7rem}}
 .msg{color:#7fd4ff;margin:0 0 14px}
 </style>
 <style>
@@ -67,6 +77,12 @@ input{width:100%;background:#0b0e13;border:1px solid #232b36;border-radius:10px;
 <input type="email" id="signup-email" name="email" placeholder="you@example.com" required autocomplete="email">
 <button class="btn" type="submit">Create account</button>
 </form>
+<div class="social">
+<button class="social-btn google" type="button"><span class="glyph" aria-hidden="true">G</span>Sign in with Google</button>
+<button class="social-btn facebook" type="button"><span class="glyph" aria-hidden="true">f</span>Sign in with Facebook</button>
+<button class="social-btn apple" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.6-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.6-1-2.6-3.7zM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.8-1.4z"/></svg>Sign in with Apple</button>
+<p class="msg social-msg" hidden>Social sign-in is being connected.</p>
+</div>
 </section>
 
 <section class="card" id="login">
@@ -75,10 +91,19 @@ input{width:100%;background:#0b0e13;border:1px solid #232b36;border-radius:10px;
 <label for="login-email">Email address</label>
 <input type="email" id="login-email" name="email" placeholder="you@example.com" required autocomplete="email">
 <label for="login-password">Password</label>
+<div class="pw-wrap">
 <input type="password" id="login-password" name="password" required autocomplete="current-password">
+<button class="pw-toggle" type="button" id="pw-toggle" aria-label="Show password" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</div>
 <p class="msg" id="login-msg" hidden>Account access opens by email confirmation. Check your inbox for the confirmation email.</p>
 <button class="btn" type="submit">Log in</button>
 </form>
+<div class="social">
+<button class="social-btn google" type="button"><span class="glyph" aria-hidden="true">G</span>Sign in with Google</button>
+<button class="social-btn facebook" type="button"><span class="glyph" aria-hidden="true">f</span>Sign in with Facebook</button>
+<button class="social-btn apple" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.6-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.6-1-2.6-3.7zM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.8-1.4z"/></svg>Sign in with Apple</button>
+<p class="msg social-msg" hidden>Social sign-in is being connected.</p>
+</div>
 </section>
 
 <footer><a href="./">Real Ninjas Intelligence home</a></footer>
@@ -86,6 +111,20 @@ input{width:100%;background:#0b0e13;border:1px solid #232b36;border-radius:10px;
 document.getElementById('login-form').addEventListener('submit',function(e){
 e.preventDefault();
 document.getElementById('login-msg').hidden=false;
+});
+var pwToggle=document.getElementById('pw-toggle');
+pwToggle.addEventListener('click',function(){
+var pw=document.getElementById('login-password');
+var show=pw.type==='password';
+pw.type=show?'text':'password';
+pwToggle.setAttribute('aria-label',show?'Hide password':'Show password');
+pwToggle.setAttribute('aria-pressed',show?'true':'false');
+});
+document.querySelectorAll('.social-btn').forEach(function(b){
+b.addEventListener('click',function(){
+var msg=b.closest('.card').querySelector('.social-msg');
+if(msg){msg.hidden=false;}
+});
 });
 </script>
 </div></body></html>
