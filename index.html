@@ -71,13 +71,6 @@ h1 em{font-style:normal;color:var(--cyan);text-decoration:underline;text-decorat
 h2{font-size:clamp(28px,5vw,42px);letter-spacing:-.02em;line-height:1.12;margin:10px 0 14px}
 .lede{color:var(--muted);max-width:42em;margin:0}
 
-/* features */
-.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
-.feature-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
-.feature-card .n{color:var(--cyan);font-weight:800;font-size:13px;letter-spacing:.14em}
-.feature-card h3{margin:10px 0 8px;font-size:20px}
-.feature-card p{margin:0;color:var(--muted)}
-
 /* quiz */
 .quiz,.result{background:var(--panel);border:1px solid var(--line-strong);border-radius:20px;padding:clamp(18px,4vw,32px);margin-top:26px}
 .progress{height:6px;background:#12263b;border-radius:6px;overflow:hidden;margin-bottom:16px}
@@ -141,7 +134,6 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
 .copy a{text-decoration:underline}
 
 @media (max-width:820px){
-  .feature-grid{grid-template-columns:1fr}
   .stats-pill{border-radius:24px;padding:14px 62px}
   .stat-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
   .stat-track::-webkit-scrollbar{display:none}
