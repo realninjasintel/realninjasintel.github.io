@@ -71,6 +71,14 @@ h1 em{font-style:normal;color:var(--cyan);text-decoration:underline;text-decorat
 h2{font-size:clamp(28px,5vw,42px);letter-spacing:-.02em;line-height:1.12;margin:10px 0 14px}
 .lede{color:var(--muted);max-width:42em;margin:0}
 
+/* services */
+.service-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:26px}
+.service-card{background:var(--panel);border:1px solid var(--line-strong);border-radius:20px;padding:24px}
+.service-card h3{font-size:20px;margin:0 0 8px}
+.service-card p{margin:0;color:var(--muted)}
+.service-card .service-price{margin:14px 0 0;color:var(--cyan);font-weight:800;font-size:18px}
+@media (max-width:820px){.service-grid{grid-template-columns:1fr}}
+
 /* quiz */
 .quiz,.result{background:var(--panel);border:1px solid var(--line-strong);border-radius:20px;padding:clamp(18px,4vw,32px);margin-top:26px}
 .progress{height:6px;background:#12263b;border-radius:6px;overflow:hidden;margin-bottom:16px}
@@ -182,6 +190,19 @@ footer{border-top:1px solid #1d6fe0;background:#040a14;box-shadow:0 -2px 22px rg
       <div class="eyebrow">About</div>
       <h2>Smarter people. Sharper decisions.</h2>
       <p class="lede">Real Ninjas Intelligence helps you see how you actually use AI, and how to use it with better judgment. Take a short assessment, get personalized insights, and leave with concrete next steps.</p>
+    </div>
+  </section>
+
+  <section class="section" id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="eyebrow">What we do</div>
+      <h2 id="services-title">Services</h2>
+      <div class="service-grid">
+        <article class="service-card"><h3>Mobile / Web / App / Software Development (Full-Stack)</h3><p>Design, build, and launch — end to end.</p><p class="service-price">From $65 / hour</p></article>
+        <article class="service-card"><h3>SEO (Search Engine Optimization) / Google Ads Campaigns</h3><p>Rankings, traffic, and ad campaigns, managed monthly.</p><p class="service-price">From $475 / month</p></article>
+        <article class="service-card"><h3>Cyber Security: Forensic Analysis, Penetration Testing</h3><p>Findings report with severity ratings and fixes.</p><p class="service-price">From $1,850 / engagement</p></article>
+        <article class="service-card"><h3>Skilled Gaming, Video Production, Articles, Podcasts</h3><p>Finished pieces, ready to publish.</p><p class="service-price">From $375 / video or episode</p></article>
+      </div>
     </div>
   </section>
 
