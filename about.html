@@ -41,6 +41,17 @@ h1 .gold{font-family:'Rubik Spray Paint',Inter,sans-serif;font-weight:400;letter
   a.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
   footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px}
   footer a{color:#9fb0c7}
+button.btn{display:inline-block;padding:10px 16px;border-radius:10px;font-weight:bold;font-size:14px;border:0;cursor:pointer;background:var(--accent);color:#fff;font-family:inherit}
+.work-picker{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center}
+.work-picker[hidden]{display:none}
+.work-picker-backdrop{position:absolute;inset:0;background:rgba(2,6,12,.72)}
+.work-picker-panel{position:relative;background:#0d1320;border:1px solid var(--line);border-radius:16px;padding:26px;width:min(680px,calc(100% - 32px));display:grid;gap:12px}
+.work-picker-x{position:absolute;top:8px;right:12px;background:none;border:0;color:var(--muted);font-size:26px;cursor:pointer;line-height:1}
+.work-choice{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none}
+.work-choice:hover{border-color:var(--gold)}
+.work-choice strong{display:block;color:var(--text);font-size:18px;margin-bottom:4px}
+.work-choice span{color:var(--muted);font-size:14px;line-height:1.45}
+
 </style>
 
 <style>
@@ -144,7 +155,16 @@ h1 .gold{font-family:'Rubik Spray Paint',Inter,sans-serif;font-weight:400;letter
   <div class="note">
     <p>Strip away the theater and the shinobi were doing recognizably modern work: <strong style="color:var(--text)">intelligence before action</strong> (we research and audit before we build), and <strong style="color:var(--text)">codes handled with discipline</strong> (every program we ship passes a security audit, and our payment work travels in sealed, checksummed packets).</p>
     <p style="margin-top:10px">The manuals are clear about the real weapon: information — gathered patiently, verified carefully, and put to work. That is the studio.</p>
-    <p style="margin-top:14px"><a class="btn primary" href="work.html">See the work</a></p>
+    <p style="margin-top:14px"><button class="btn primary" id="see-work-btn" type="button">See the work</button></p>
+<div class="work-picker" id="work-picker" hidden>
+  <div class="work-picker-backdrop" data-close></div>
+  <div class="work-picker-panel" role="dialog" aria-modal="true" aria-label="See the work">
+    <button class="work-picker-x" type="button" data-close aria-label="Close">&times;</button>
+    <a class="work-choice" href="./#work"><strong>Products</strong><span>Compact Checkout, AI Output Verifier, Capabilities Orchestration Suite, Real Ninjas Entertainment, Deep Blue.</span></a>
+    <a class="work-choice" href="./#services"><strong>Services</strong><span>Full-stack development, SEO and Google Ads, cyber security, gaming, video, articles, podcasts.</span></a>
+    <a class="work-choice" href="./#customers"><strong>Customers</strong><span>Coffee Story, The Piper Inn, Melt n Dips.</span></a>
+  </div>
+</div>
   </div>
 
   <footer>
@@ -152,5 +172,13 @@ h1 .gold{font-family:'Rubik Spray Paint',Inter,sans-serif;font-weight:400;letter
     <p style="margin-top:8px">© 2026 Real Ninjas Intelligence · <a href="index.html">Home</a> · The standalone logo is <a href="logo.html">here</a>.</p>
   </footer>
 </div>
+<script>
+(function(){
+var picker=document.getElementById('work-picker');
+document.getElementById('see-work-btn').addEventListener('click',function(){picker.hidden=false;});
+picker.addEventListener('click',function(e){if(e.target.hasAttribute('data-close')){picker.hidden=true;}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){picker.hidden=true;}});
+})();
+</script>
 </body>
 </html>
