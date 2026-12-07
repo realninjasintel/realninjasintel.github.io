@@ -422,6 +422,80 @@ body{padding-top:0}
   </div>
 </footer>
 
+<div class="quiz-window" id="quiz-window" hidden>
+  <div class="quiz-backdrop" data-close></div>
+  <div class="quiz-panel" role="dialog" aria-modal="true" aria-label="AI Competency Assessment">
+    <button class="quiz-x" type="button" data-close aria-label="Close">&times;</button>
+  <section class="section" id="assessment" aria-labelledby="assessment-title">
+    <div class="wrap narrow">
+      <div class="eyebrow">Start here</div>
+      <h2 id="assessment-title">Your AI competency snapshot</h2>
+      <p class="lede">Answer fifteen everyday decision scenarios across five skill areas. There are no trick questions. Your result is a prototype reflection, not a certified score.</p>
+
+      <div class="quiz" id="quiz">
+        <div class="progress" role="progressbar" aria-label="Assessment progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div class="bar-fill" id="progressBar"></div></div>
+        <p class="question-count" id="questionCount" aria-live="polite"></p>
+        <h3 class="question" id="questionText" tabindex="-1"></h3>
+        <div class="choices" id="answerChoices"></div>
+        <div class="actions">
+          <button class="btn secondary" id="backButton" type="button" disabled>← Previous</button>
+          <button class="btn secondary" id="restartButton" type="button">Restart</button>
+        </div>
+        <p class="note">Your answers are anonymous and are used to help us better service customers, like you! Want the full view behind your AI competency snapshot? Complete with a 30 day Ai productivity Plan? <a href="account.html#signup">Sign up</a> with us for free!</p>
+      </div>
+
+      <div class="result" id="assessmentResult" hidden aria-live="polite">
+        <div class="eyebrow">Your result</div>
+        <h3 id="resultTitle" tabindex="-1"></h3>
+        <p class="result-score" id="resultScore"></p>
+        <p id="resultText"></p>
+        <h4>Your strengths</h4>
+        <ul id="strengthList"></ul>
+        <h4>Where to grow</h4>
+        <ul id="growthList"></ul>
+        <h4>How you’re inclined to use AI</h4>
+        <p id="styleText"></p>
+        <h4>Your next steps</h4>
+        <ul id="resultTips"></ul>
+        <div class="teaser">
+          <h4>This is the snapshot — your full breakdown goes deeper</h4>
+          <ul>
+            <li>A question-by-question read of where your habits help you — and where they quietly cost you</li>
+            <li>Your complete five-area profile, with the patterns behind your scores</li>
+            <li>A personal 30-day improvement plan built from your weakest areas</li>
+            <li>How Real Ninjas Intelligence works with you directly — coaching, answer reviews, and tools matched to your profile</li>
+          </ul>
+          <p><a class="btn primary" href="stay-in-the-wire.html">Sign up free to unlock your full breakdown</a></p>
+          <p class="note">Signing up joins the Owned Wire. Your snapshot answers never leave this page.</p>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="retakeButton" type="button">Retake assessment</button>
+          <button class="btn secondary" id="copyResultButton" type="button">Copy my result</button>
+          <a class="btn secondary" id="emailResultButton" href="mailto:">Email my result</a>
+          <button class="btn secondary" id="shareResultButton" type="button" hidden>Share</button>
+        </div>
+        <p class="note" id="copyStatus" role="status"></p>
+        <p class="note">This is an experimental self-reflection tool, not a validated psychological, educational, or professional assessment.</p>
+      </div>
+    </div>
+  </section>
+  </div>
+</div>
+<div class="demo-window" id="demo-window" hidden>
+  <div class="demo-backdrop" data-close></div>
+  <div class="demo-panel" role="dialog" aria-modal="true" aria-label="Product demo">
+    <div class="demo-bar"><strong id="demo-title"></strong><a id="demo-full" href="#" target="_blank" rel="noopener">Open full page &#8599;</a><button class="demo-x" type="button" data-close aria-label="Close">&times;</button></div>
+    <iframe id="demo-frame" title="Product demo" loading="lazy"></iframe>
+  </div>
+</div>
+<div class="visit-picker" id="visit-picker" hidden>
+  <div class="visit-picker-backdrop" data-close></div>
+  <div class="visit-panel" role="dialog" aria-modal="true" aria-label="Customer page options">
+    <button class="visit-x" type="button" data-close aria-label="Close">&times;</button>
+    <h3 id="visit-title"></h3>
+    <div class="visit-grid" id="visit-grid"></div>
+  </div>
+</div>
 <script>
 (() => {
   "use strict";
@@ -757,80 +831,6 @@ body{padding-top:0}
   });
 })();
 </script>
-<div class="quiz-window" id="quiz-window" hidden>
-  <div class="quiz-backdrop" data-close></div>
-  <div class="quiz-panel" role="dialog" aria-modal="true" aria-label="AI Competency Assessment">
-    <button class="quiz-x" type="button" data-close aria-label="Close">&times;</button>
-  <section class="section" id="assessment" aria-labelledby="assessment-title">
-    <div class="wrap narrow">
-      <div class="eyebrow">Start here</div>
-      <h2 id="assessment-title">Your AI competency snapshot</h2>
-      <p class="lede">Answer fifteen everyday decision scenarios across five skill areas. There are no trick questions. Your result is a prototype reflection, not a certified score.</p>
-
-      <div class="quiz" id="quiz">
-        <div class="progress" role="progressbar" aria-label="Assessment progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div class="bar-fill" id="progressBar"></div></div>
-        <p class="question-count" id="questionCount" aria-live="polite"></p>
-        <h3 class="question" id="questionText" tabindex="-1"></h3>
-        <div class="choices" id="answerChoices"></div>
-        <div class="actions">
-          <button class="btn secondary" id="backButton" type="button" disabled>← Previous</button>
-          <button class="btn secondary" id="restartButton" type="button">Restart</button>
-        </div>
-        <p class="note">Your answers are anonymous and are used to help us better service customers, like you! Want the full view behind your AI competency snapshot? Complete with a 30 day Ai productivity Plan? <a href="account.html#signup">Sign up</a> with us for free!</p>
-      </div>
-
-      <div class="result" id="assessmentResult" hidden aria-live="polite">
-        <div class="eyebrow">Your result</div>
-        <h3 id="resultTitle" tabindex="-1"></h3>
-        <p class="result-score" id="resultScore"></p>
-        <p id="resultText"></p>
-        <h4>Your strengths</h4>
-        <ul id="strengthList"></ul>
-        <h4>Where to grow</h4>
-        <ul id="growthList"></ul>
-        <h4>How you’re inclined to use AI</h4>
-        <p id="styleText"></p>
-        <h4>Your next steps</h4>
-        <ul id="resultTips"></ul>
-        <div class="teaser">
-          <h4>This is the snapshot — your full breakdown goes deeper</h4>
-          <ul>
-            <li>A question-by-question read of where your habits help you — and where they quietly cost you</li>
-            <li>Your complete five-area profile, with the patterns behind your scores</li>
-            <li>A personal 30-day improvement plan built from your weakest areas</li>
-            <li>How Real Ninjas Intelligence works with you directly — coaching, answer reviews, and tools matched to your profile</li>
-          </ul>
-          <p><a class="btn primary" href="stay-in-the-wire.html">Sign up free to unlock your full breakdown</a></p>
-          <p class="note">Signing up joins the Owned Wire. Your snapshot answers never leave this page.</p>
-        </div>
-        <div class="actions">
-          <button class="btn primary" id="retakeButton" type="button">Retake assessment</button>
-          <button class="btn secondary" id="copyResultButton" type="button">Copy my result</button>
-          <a class="btn secondary" id="emailResultButton" href="mailto:">Email my result</a>
-          <button class="btn secondary" id="shareResultButton" type="button" hidden>Share</button>
-        </div>
-        <p class="note" id="copyStatus" role="status"></p>
-        <p class="note">This is an experimental self-reflection tool, not a validated psychological, educational, or professional assessment.</p>
-      </div>
-    </div>
-  </section>
-  </div>
-</div>
-<div class="demo-window" id="demo-window" hidden>
-  <div class="demo-backdrop" data-close></div>
-  <div class="demo-panel" role="dialog" aria-modal="true" aria-label="Product demo">
-    <div class="demo-bar"><strong id="demo-title"></strong><a id="demo-full" href="#" target="_blank" rel="noopener">Open full page &#8599;</a><button class="demo-x" type="button" data-close aria-label="Close">&times;</button></div>
-    <iframe id="demo-frame" title="Product demo" loading="lazy"></iframe>
-  </div>
-</div>
-<div class="visit-picker" id="visit-picker" hidden>
-  <div class="visit-picker-backdrop" data-close></div>
-  <div class="visit-panel" role="dialog" aria-modal="true" aria-label="Customer page options">
-    <button class="visit-x" type="button" data-close aria-label="Close">&times;</button>
-    <h3 id="visit-title"></h3>
-    <div class="visit-grid" id="visit-grid"></div>
-  </div>
-</div>
 <script>
 (function(){
 var DATA={
