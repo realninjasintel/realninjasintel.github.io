@@ -112,6 +112,21 @@ a.btn{display:inline-block;text-decoration:none}
 .result h4{margin:22px 0 8px;font-size:16px}
 .snap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:26px}
 .snap-card{background:var(--panel);border:1px solid var(--line-strong);border-radius:20px;padding:24px}
+.visit-picker{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
+.visit-picker[hidden]{display:none}
+.visit-picker-backdrop{position:absolute;inset:0;background:rgba(2,6,12,.74)}
+.visit-panel{position:relative;background:var(--panel);border:1px solid var(--line-strong);border-radius:18px;padding:24px;width:min(860px,100%);max-height:88vh;overflow:auto}
+.visit-panel h3{margin:0 0 16px;font-size:1.3rem;color:var(--text)}
+.visit-x{position:absolute;top:10px;right:14px;background:none;border:0;color:#9fb0c7;font-size:28px;cursor:pointer;line-height:1}
+.visit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.visit-choice{display:block;background:#0b1220;border:1px solid var(--line-strong);border-radius:14px;padding:12px;text-decoration:none;color:var(--text)}
+.visit-choice:hover{border-color:#078bff}
+.vprev{display:block;height:104px;overflow:hidden;border-radius:8px;background:#070b12;margin-bottom:10px}
+.vprev iframe{width:250%;height:250%;transform:scale(.4);transform-origin:0 0;border:0;pointer-events:none}
+.vlabel{font-weight:700;font-size:15px}
+.vtag{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:#0b1220;background:#57e389;border-radius:999px;padding:2px 8px;vertical-align:2px}
+.visit-choice.plain{display:flex;align-items:center;min-height:58px;font-weight:700;font-size:15px}
+
 .snap-card h3{font-size:20px;margin:0 0 2px}
 .snap-kind{color:var(--cyan);font-size:12px;letter-spacing:2px;margin:0 0 10px}
 .snap-card p{color:var(--muted)}
@@ -318,19 +333,19 @@ body{padding-top:0}
           <h3>Coffee Story</h3>
           <p class="snap-kind">Aurora, CO</p>
           <p>Aurora coffee house — specialty drinks, fresh pastries, and a late-night crowd.</p>
-          <p class="snap-actions"><a class="btn secondary" href="owners/coffee-story/">Visit their page</a></p>
+          <p class="snap-actions"><button class="btn secondary visit-btn" type="button" data-biz="coffee-story">Visit their page</button></p>
         </article>
         <article class="snap-card">
           <h3>The Piper Inn</h3>
           <p class="snap-kind">Denver, CO</p>
           <p>Family-run bar &amp; grill since 1968 — game-day wings, cold drinks, and the whole neighborhood.</p>
-          <p class="snap-actions"><a class="btn secondary" href="owners/piper-inn/">Visit their page</a></p>
+          <p class="snap-actions"><button class="btn secondary visit-btn" type="button" data-biz="piper-inn">Visit their page</button></p>
         </article>
         <article class="snap-card">
           <h3>Melt n Dips</h3>
           <p class="snap-kind">Denver, CO</p>
           <p>Denver dessert café — melted chocolate, crepes, and sweet dips done right.</p>
-          <p class="snap-actions"><a class="btn secondary" href="owners/melt-n-dips/">Visit their page</a></p>
+          <p class="snap-actions"><button class="btn secondary visit-btn" type="button" data-biz="melt-n-dips">Visit their page</button></p>
         </article>
       </div>
     </div>
@@ -765,6 +780,40 @@ body{padding-top:0}
     });
     slot.appendChild(btn);
   });
+})();
+</script>
+<div class="visit-picker" id="visit-picker" hidden>
+  <div class="visit-picker-backdrop" data-close></div>
+  <div class="visit-panel" role="dialog" aria-modal="true" aria-label="Customer page options">
+    <button class="visit-x" type="button" data-close aria-label="Close">&times;</button>
+    <h3 id="visit-title"></h3>
+    <div class="visit-grid" id="visit-grid"></div>
+  </div>
+</div>
+<script>
+(function(){
+var DATA={
+'coffee-story':{name:'Coffee Story',live:1},
+'piper-inn':{name:'The Piper Inn',live:4},
+'melt-n-dips':{name:'Melt n Dips',live:0}
+};
+var picker=document.getElementById('visit-picker'),grid=document.getElementById('visit-grid'),title=document.getElementById('visit-title');
+function openBiz(slug){
+ var d=DATA[slug]; if(!d)return;
+ title.textContent=d.name;
+ var html='';
+ for(var i=1;i<=4;i++){
+   html+='<a class="visit-choice" href="'+slug+'/design-'+i+'.html"><span class="vprev"><iframe data-src="'+slug+'/design-'+i+'.html" title="Design '+i+' preview" scrolling="no" loading="lazy"></iframe></span><span class="vlabel">Design '+i+'</span>'+(d.live===i?'<span class="vtag">Live</span>':'')+'</a>';
+ }
+ html+='<a class="visit-choice plain" href="owners/'+slug+'/login.html">Owner Login</a>';
+ html+='<a class="visit-choice plain" href="heatmap/'+slug+'/">Heatmaps &amp; Dashboard</a>';
+ grid.innerHTML=html;
+ picker.hidden=false;
+ grid.querySelectorAll('iframe[data-src]').forEach(function(f){f.src=f.getAttribute('data-src');});
+}
+document.querySelectorAll('.visit-btn').forEach(function(b){b.addEventListener('click',function(){openBiz(b.getAttribute('data-biz'));});});
+picker.addEventListener('click',function(e){if(e.target.hasAttribute('data-close')){picker.hidden=true;}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){picker.hidden=true;}});
 })();
 </script>
 </body>
