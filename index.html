@@ -135,6 +135,16 @@ a.btn{display:inline-block;text-decoration:none}
 .demo-frame{width:100%;aspect-ratio:4/3;border:1px solid var(--line-strong);border-radius:12px;background:var(--panel-2)}
 .snap-wide{grid-column:1/-1}
 .demo-wide .demo-frame{aspect-ratio:16/9;max-height:82vh}
+.demo-window{position:fixed;inset:0;z-index:320;display:flex;align-items:center;justify-content:center;padding:14px}
+.demo-window[hidden]{display:none}
+.demo-backdrop{position:absolute;inset:0;background:rgba(2,6,12,.78)}
+.demo-panel{position:relative;background:var(--panel);border:1px solid var(--line-strong);border-radius:16px;width:min(1120px,97vw);height:min(88vh,900px);display:flex;flex-direction:column;overflow:hidden}
+.demo-bar{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--line-strong)}
+.demo-bar strong{font-size:15px;color:var(--text);margin-right:auto}
+.demo-bar a{color:#7fd4ff;font-weight:600;font-size:14px;text-decoration:none}
+.demo-x{background:none;border:0;color:#9fb0c7;font-size:26px;cursor:pointer;line-height:1;padding:0 2px}
+.demo-panel iframe{flex:1;width:100%;border:0;background:#04070c}
+
 .podcast-card{margin-top:22px;background:var(--panel);border:1px solid var(--line-strong);border-radius:16px;padding:20px}
 .podcast-card p{color:var(--muted);margin:6px 0 12px}
 .teaser{margin-top:26px;background:var(--panel-2);border:1px solid var(--cyan);border-radius:14px;padding:20px}
@@ -768,20 +778,37 @@ body{padding-top:0}
 <script>
 (() => {
   "use strict";
+  const win = document.getElementById("demo-window");
+  const frame = document.getElementById("demo-frame");
+  const title = document.getElementById("demo-title");
+  const full = document.getElementById("demo-full");
+  function openDemo(url, label) {
+    title.textContent = label;
+    full.href = url;
+    frame.src = url;
+    win.hidden = false;
+  }
+  function closeDemo() {
+    win.hidden = true;
+    frame.removeAttribute("src");
+  }
+  win.addEventListener("click", (e) => { if (e.target.hasAttribute("data-close")) closeDemo(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !win.hidden) closeDemo(); });
   document.querySelectorAll(".demo-slot").forEach(slot => {
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "btn secondary"; btn.textContent = "Try the demo";
-    btn.addEventListener("click", () => {
-      const frame = document.createElement("iframe");
-      frame.src = slot.getAttribute("data-demo");
-      frame.title = slot.getAttribute("data-title");
-      frame.className = "demo-frame";
-      slot.replaceChildren(frame);
-    });
+    btn.addEventListener("click", () => openDemo(slot.getAttribute("data-demo"), slot.getAttribute("data-title")));
     slot.appendChild(btn);
   });
 })();
 </script>
+<div class="demo-window" id="demo-window" hidden>
+  <div class="demo-backdrop" data-close></div>
+  <div class="demo-panel" role="dialog" aria-modal="true" aria-label="Product demo">
+    <div class="demo-bar"><strong id="demo-title"></strong><a id="demo-full" href="#" target="_blank" rel="noopener">Open full page &#8599;</a><button class="demo-x" type="button" data-close aria-label="Close">&times;</button></div>
+    <iframe id="demo-frame" title="Product demo" loading="lazy"></iframe>
+  </div>
+</div>
 <div class="visit-picker" id="visit-picker" hidden>
   <div class="visit-picker-backdrop" data-close></div>
   <div class="visit-panel" role="dialog" aria-modal="true" aria-label="Customer page options">
