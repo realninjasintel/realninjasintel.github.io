@@ -55,10 +55,15 @@ input{width:100%;max-width:340px;background:#12161d;border:1px solid #232b36;bor
 </form>
 <footer><a href="./">The Piper Inn owners page</a> · <a href="https://realninjasintel.github.io/">Home</a></footer>
 <script>
+var PW_HASH='0660e0749c8ce44c2918c82b280e0f3f7bb240b6abd81970094f7c668849f5ab';
 document.getElementById('login').addEventListener('submit',function(e){
 e.preventDefault();
-if(document.getElementById('pw').value==='P4$$w0rd!!1'){window.location.href='../../heatmap/piper-inn/';}
+var v=document.getElementById('pw').value;
+crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(buf){
+var hex=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+if(hex===PW_HASH){window.location.href='../../heatmap/piper-inn/';}
 else{document.getElementById('err').hidden=false;}
+});
 });
 </script>
 </div></body></html>
