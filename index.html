@@ -798,18 +798,26 @@ var DATA={
 'melt-n-dips':{name:'Melt n Dips',live:0}
 };
 var picker=document.getElementById('visit-picker'),grid=document.getElementById('visit-grid'),title=document.getElementById('visit-title');
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function openBiz(slug){
  var d=DATA[slug]; if(!d)return;
  title.textContent=d.name;
- var html='';
+ grid.textContent='';
  for(var i=1;i<=4;i++){
-   html+='<a class="visit-choice" href="'+slug+'/design-'+i+'.html"><span class="vprev"><iframe data-src="'+slug+'/design-'+i+'.html" title="Design '+i+' preview" scrolling="no" loading="lazy"></iframe></span><span class="vlabel">Design '+i+'</span>'+(d.live===i?'<span class="vtag">Live</span>':'')+'</a>';
+   var a=el('a','visit-choice'); a.href=slug+'/design-'+i+'.html';
+   var prev=el('span','vprev');
+   var f=document.createElement('iframe');
+   f.setAttribute('data-src',slug+'/design-'+i+'.html');
+   f.title='Design '+i+' preview'; f.setAttribute('scrolling','no'); f.loading='lazy';
+   prev.appendChild(f); a.appendChild(prev);
+   a.appendChild(el('span','vlabel','Design '+i));
+   if(d.live===i){a.appendChild(el('span','vtag','Live'));}
+   grid.appendChild(a);
  }
- html+='<a class="visit-choice plain" href="owners/'+slug+'/login.html">Owner Login</a>';
- html+='<a class="visit-choice plain" href="heatmap/'+slug+'/">Heatmaps &amp; Dashboard</a>';
- grid.innerHTML=html;
+ var login=el('a','visit-choice plain','Owner Login'); login.href='owners/'+slug+'/login.html'; grid.appendChild(login);
+ var heat=el('a','visit-choice plain','Heatmaps & Dashboard'); heat.href='heatmap/'+slug+'/'; grid.appendChild(heat);
  picker.hidden=false;
- grid.querySelectorAll('iframe[data-src]').forEach(function(f){f.src=f.getAttribute('data-src');});
+ grid.querySelectorAll('iframe[data-src]').forEach(function(fr){fr.src=fr.getAttribute('data-src');});
 }
 document.querySelectorAll('.visit-btn').forEach(function(b){b.addEventListener('click',function(){openBiz(b.getAttribute('data-biz'));});});
 picker.addEventListener('click',function(e){if(e.target.hasAttribute('data-close')){picker.hidden=true;}});
