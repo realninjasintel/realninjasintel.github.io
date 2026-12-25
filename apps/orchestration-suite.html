@@ -99,6 +99,9 @@
   .latchip{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line2);border-radius:99px;padding:5px 11px;font-size:11.5px;color:var(--muted)}
   .latchip b{color:var(--text)}
   .latchip .arr{color:var(--cyan)}
+  button.latchip{font:inherit;cursor:pointer}
+  .connchip.on{color:var(--cyan);border-color:var(--cyan)}
+  .feedchip{cursor:pointer}
   /* ── C: flow board ───────────────────── */
   .board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
   .col{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-height:420px;display:flex;flex-direction:column}
@@ -436,22 +439,23 @@
     </div>
 
     <div class="panel" style="display:flex;flex-direction:column">
-      <div class="phead"><h2>LIVE FEED</h2><div class="sp"><button class="chipbtn on">ALL</button><button class="chipbtn">HANDOFFS</button><button class="chipbtn">TOOLS</button></div></div>
+      <div class="phead"><h2>LIVE FEED</h2><div class="sp"><button class="chipbtn feedchip on" data-filter="all">ALL · 10</button><button class="chipbtn feedchip" data-filter="handoff">HANDOFFS · 4</button><button class="chipbtn feedchip" data-filter="tool">TOOLS · 4</button></div></div>
       <div style="overflow:hidden">
-        <div class="feedrow"><span class="t">16:19:31</span><div class="tx">Claude — assembling report<small>4 / 4 sections in · PID 1042</small></div></div>
-        <div class="feedrow"><span class="t">16:19:02</span><div class="tx">Handoff: Orchestrator → Muse<small>packet 6.1 KB · "suite views"</small></div></div>
-        <div class="feedrow"><span class="t">16:17:44</span><div class="tx">Muse → GitHub: push ✓<small>footer links · verified live</small></div></div>
-        <div class="feedrow"><span class="t">16:15:20</span><div class="tx">Claude — write_file<small>section-2-artifact.md · 27.8 KB</small></div></div>
-        <div class="feedrow"><span class="t">16:12:58</span><div class="tx">Load guard — Runner held<small>MemAvailable 496 MB &lt; 600 MB</small></div></div>
-        <div class="feedrow"><span class="t">16:11:47</span><div class="tx">Claude — write_file<small>section-1-claim-campaign.md</small></div></div>
-        <div class="feedrow"><span class="t">16:09:02</span><div class="tx">Handoff: Claude → Verifier-1<small>packet 11.8 KB · gate check</small></div></div>
-        <div class="feedrow"><span class="t">16:07:14</span><div class="tx">ChatGPT — web_search ×6<small>Devpost · registration open</small></div></div>
-        <div class="feedrow"><span class="t">16:05:39</span><div class="tx">Approval: You → Orchestrator<small>"push it" · scope: footer only</small></div></div>
-        <div class="feedrow"><span class="t">16:02:11</span><div class="tx">Spawn: Orchestrator → Claude<small>Research-1 · PID 1042</small></div></div>
+        <div class="feedrow" data-kind="event"><span class="t">16:19:31</span><div class="tx">Claude — assembling report<small>4 / 4 sections in · PID 1042</small></div></div>
+        <div class="feedrow" data-kind="handoff"><span class="t">16:19:02</span><div class="tx">Handoff: Orchestrator → Muse<small>packet 6.1 KB · "suite views"</small></div></div>
+        <div class="feedrow" data-kind="tool" data-conn="github"><span class="t">16:17:44</span><div class="tx">Muse → GitHub: push ✓<small>footer links · verified live · GitHub MCP</small></div></div>
+        <div class="feedrow" data-kind="tool" data-conn="filesystem"><span class="t">16:15:20</span><div class="tx">Claude — write_file<small>section-2-artifact.md · 27.8 KB · Filesystem MCP</small></div></div>
+        <div class="feedrow" data-kind="event"><span class="t">16:12:58</span><div class="tx">Load guard — Runner held<small>MemAvailable 496 MB &lt; 600 MB</small></div></div>
+        <div class="feedrow" data-kind="tool" data-conn="filesystem"><span class="t">16:11:47</span><div class="tx">Claude — write_file<small>section-1-claim-campaign.md · Filesystem MCP</small></div></div>
+        <div class="feedrow" data-kind="handoff"><span class="t">16:09:02</span><div class="tx">Handoff: Claude → Verifier-1<small>packet 11.8 KB · gate check</small></div></div>
+        <div class="feedrow" data-kind="tool" data-conn="websearch"><span class="t">16:07:14</span><div class="tx">ChatGPT — web_search ×6<small>Devpost · registration open · Web Search MCP</small></div></div>
+        <div class="feedrow" data-kind="handoff"><span class="t">16:05:39</span><div class="tx">Approval: You → Orchestrator<small>"push it" · scope: footer only</small></div></div>
+        <div class="feedrow" data-kind="handoff"><span class="t">16:02:11</span><div class="tx">Spawn: Orchestrator → Claude<small>Research-1 · PID 1042</small></div></div>
       </div>
-      <div class="phead" style="margin-top:auto"><h2>CONNECTORS</h2><div class="sp"><span class="num" style="color:var(--muted);font-size:12px">79 / 79 ✓</span></div></div>
+        <div class="feedrow" id="feed-empty" style="display:none"><span class="t">—</span><div class="tx">NO ACTIVITY<small>this filter · last 15 min</small></div></div>
+      <div class="phead" style="margin-top:auto"><h2>CONNECTORS · MCP</h2><div class="sp"><span class="num" style="color:var(--muted);font-size:12px">79 / 79 ✓</span></div></div>
       <div class="latstrip">
-        <span class="latchip">GitHub ✓</span><span class="latchip">Gmail ✓</span><span class="latchip">YouTube ✓</span><span class="latchip">Drive ✓</span><span class="latchip">Calendar ✓</span><span class="latchip">+74</span>
+        <button class="latchip connchip" data-conn="github">GitHub ✓</button><button class="latchip connchip" data-conn="gmail">Gmail ✓</button><button class="latchip connchip" data-conn="youtube">YouTube ✓</button><button class="latchip connchip" data-conn="drive">Drive ✓</button><button class="latchip connchip" data-conn="calendar">Calendar ✓</button><button class="latchip connchip" data-conn="filesystem">Filesystem ✓</button><button class="latchip connchip" data-conn="websearch">Web Search ✓</button><span class="latchip">+72</span>
       </div>
     </div>
   </div>
@@ -563,6 +567,24 @@
 
 <script>
   // view switcher
+  /* LIVE FEED filters — ALL / HANDOFFS / TOOLS + MCP connector chips */
+  (function(){
+    var rows=[].slice.call(document.querySelectorAll('#view-b .feedrow[data-kind]'));
+    var empty=document.getElementById('feed-empty');
+    var chips=[].slice.call(document.querySelectorAll('.feedchip'));
+    var conns=[].slice.call(document.querySelectorAll('.connchip'));
+    function show(pred){var n=0;rows.forEach(function(r){var v=pred(r);r.style.display=v?'':'none';if(v)n++;});
+      if(empty)empty.style.display=n?'none':'';}
+    function setChip(f){chips.forEach(function(c){c.classList.toggle('on',c.dataset.filter===f);});
+      conns.forEach(function(c){c.classList.remove('on');});}
+    chips.forEach(function(c){c.addEventListener('click',function(){var f=c.dataset.filter;setChip(f);
+      show(function(r){return f==='all'||r.dataset.kind===f;});});});
+    conns.forEach(function(c){c.addEventListener('click',function(){
+      var was=c.classList.contains('on');setChip('tool');
+      if(was){show(function(r){return r.dataset.kind==='tool';});return;}
+      c.classList.add('on');
+      show(function(r){return r.dataset.kind==='tool'&&r.dataset.conn===c.dataset.conn;});});});
+  })();
   document.querySelectorAll('.vbtn').forEach(b=>b.addEventListener('click',()=>{
     document.querySelectorAll('.vbtn').forEach(x=>x.classList.remove('on'));
     document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
