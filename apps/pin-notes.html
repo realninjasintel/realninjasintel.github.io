@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'self'">
+<title>Pin Notes — Real Ninjas Intelligence</title>
+<meta name="description" content="Pin Notes: numbered pins on any visual, one note per pin, one batch.">
+<style>
+  :root{--bg:#07090d;--panel:#0d1117;--panel2:#121822;--line:#232b38;--line2:#2e3949;--text:#e8edf4;--muted:#9aa7ba;--dim:#66738a;--red:#e8262f;--red2:#ff4750}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .brand{font-size:22px;font-weight:900;letter-spacing:2px}
+  .brand span{color:var(--red2)}
+  .brand small{display:block;font-size:10px;letter-spacing:3px;color:var(--muted);font-weight:700}
+  header nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:9px;padding:8px 14px;font-size:12.5px;letter-spacing:.4px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-family:inherit}
+  .btn:hover{border-color:var(--red)}
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+  main{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px 20px;max-width:1400px;margin:0 auto}
+  @media(max-width:860px){main{grid-template-columns:1fr}}
+  .stage-wrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .stage{position:relative;border:1px dashed var(--line2);border-radius:10px;overflow:hidden;cursor:crosshair;background:#04070c;min-height:300px}
+  .stage.drag{border-color:var(--red)}
+  .stage img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+  .sample{padding:28px;min-height:380px;background:linear-gradient(160deg,#0b0f16,#141a26 60%,#1a0d12)}
+  .sample .bar{height:16px;border-radius:8px;background:#232b38;margin:0 0 14px}
+  .sample .bar.red{background:var(--red);width:42%}
+  .sample .bar.w70{width:70%}.sample .bar.w55{width:55%}.sample .bar.w85{width:85%}
+  .sample .row{display:flex;gap:14px;margin-top:22px}
+  .sample .box{flex:1;height:110px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2)}
+  .sample .box.hot{border-color:var(--red);box-shadow:0 0 18px rgba(232,38,47,.35)}
+  .sample .pill{display:inline-block;margin-top:22px;padding:9px 20px;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:13px;letter-spacing:1px}
+  .pin{position:absolute;transform:translate(-50%,-100%);width:28px;height:28px;border-radius:50% 50% 50% 4px;background:var(--red);color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.6),0 0 12px rgba(232,38,47,.55);cursor:pointer;border:2px solid #fff3;z-index:3}
+  .pin.sel{background:#fff;color:var(--red)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+  .toolbar .hint{color:var(--dim);font-size:12px;letter-spacing:.4px}
+  aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+  aside h2{margin:0;font-size:13px;letter-spacing:2px;color:var(--muted)}
+  .pins{display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:46vh}
+  .pinrow{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .pinrow.sel{border-color:var(--red)}
+  .pinrow .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .pinrow .coord{font-size:11px;color:var(--dim);letter-spacing:.4px;margin-bottom:5px}
+  .pinrow textarea{width:100%;background:#0a0e14;border:1px solid var(--line2);border-radius:8px;color:var(--text);padding:8px;font-family:inherit;font-size:13px;resize:vertical;min-height:44px}
+  .pinrow .del{flex:none;background:none;border:1px solid var(--line2);color:var(--muted);border-radius:7px;width:26px;height:26px;cursor:pointer}
+  .pinrow .del:hover{color:#fff;border-color:var(--red)}
+  .empty{color:var(--dim);font-size:13px;border:1px dashed var(--line2);border-radius:10px;padding:14px;text-align:center}
+  #batch{width:100%;background:#0a0e14;border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:10px;font-family:Consolas,Menlo,monospace;font-size:12px;min-height:120px;resize:vertical}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  #status{font-size:12px;color:var(--red2);min-height:16px;letter-spacing:.4px}
+  footer{padding:14px 20px;border-top:1px solid var(--line);color:var(--dim);font-size:11px;letter-spacing:2px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  footer a{color:var(--muted);text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PIN <span>NOTES</span><small>REAL NINJAS INTELLIGENCE</small></div>
+  <nav>
+    <a class="btn" href="../index.html">&#8592; Home</a>
+    <a class="btn" href="orchestration-suite.html">Orchestration Suite</a>
+  </nav>
+</header>
+<main>
+  <section class="stage-wrap">
+    <div class="toolbar">
+      <label class="btn" for="file">Upload image</label>
+      <input id="file" type="file" accept="image/*" hidden>
+      <button class="btn" id="sampleBtn" type="button">Sample visual</button>
+      <button class="btn" id="clearPins" type="button">Clear pins</button>
+      <span class="hint">CLICK = PIN &middot; DROP / PASTE IMAGE</span>
+    </div>
+    <div class="stage" id="stage">
+      <div class="sample" id="sample">
+        <div class="bar red"></div>
+        <div class="bar w85"></div>
+        <div class="bar w70"></div>
+        <div class="bar w55"></div>
+        <div class="row"><div class="box"></div><div class="box hot"></div><div class="box"></div></div>
+        <span class="pill">BUTTON</span>
+      </div>
+      <img id="shot" alt="Annotated visual" hidden>
+    </div>
+  </section>
+  <aside>
+    <h2>PINS <span id="count">0</span></h2>
+    <div class="pins" id="pins"><div class="empty">No pins. Click the visual.</div></div>
+    <h2>BATCH</h2>
+    <textarea id="batch" readonly placeholder="Submit builds the batch here."></textarea>
+    <div class="actions">
+      <button class="btn primary" id="submit" type="button">Submit batch</button>
+      <button class="btn" id="copy" type="button">Copy</button>
+      <button class="btn" id="clearAll" type="button">Clear</button>
+    </div>
+    <div id="status" role="status"></div>
+  </aside>
+</main>
+<footer>
+  <span>PIN NOTES</span>
+  <a href="../index.html">realninjasintel.github.io</a>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var stage=document.getElementById("stage"),shot=document.getElementById("shot"),sample=document.getElementById("sample");
+  var pinsEl=document.getElementById("pins"),countEl=document.getElementById("count"),batchEl=document.getElementById("batch"),statusEl=document.getElementById("status");
+  var pins=[],sel=-1,imageName="sample visual";
+  function status(m){statusEl.textContent=m;}
+  function render(){
+    stage.querySelectorAll(".pin").forEach(function(p){p.remove();});
+    pins.forEach(function(p,i){
+      var d=document.createElement("div");
+      d.className="pin"+(i===sel?" sel":"");d.textContent=i+1;
+      d.style.left=p.x+"%";d.style.top=p.y+"%";
+      d.title="Pin "+(i+1);
+      d.addEventListener("click",function(e){e.stopPropagation();sel=i;render();focusNote(i);});
+      stage.appendChild(d);
+    });
+    countEl.textContent=pins.length;
+    pinsEl.textContent="";
+    if(!pins.length){var em=document.createElement("div");em.className="empty";em.textContent="No pins. Click the visual.";pinsEl.appendChild(em);return;}
+    pins.forEach(function(p,i){
+      var row=document.createElement("div");row.className="pinrow"+(i===sel?" sel":"");
+      var n=document.createElement("div");n.className="n";n.textContent=i+1;
+      var mid=document.createElement("div");mid.style.flex="1";
+      var coord=document.createElement("div");coord.className="coord";
+      coord.textContent="["+p.x.toFixed(1)+"%, "+p.y.toFixed(1)+"%]";
+      var ta=document.createElement("textarea");ta.placeholder="Change at pin "+(i+1);ta.value=p.note;
+      ta.addEventListener("input",function(){pins[i].note=ta.value;});
+      ta.addEventListener("focus",function(){if(sel!==i){sel=i;render();focusNote(i);}});
+      mid.appendChild(coord);mid.appendChild(ta);
+      var del=document.createElement("button");del.className="del";del.type="button";del.textContent="\u00d7";
+      del.setAttribute("aria-label","Delete pin "+(i+1));
+      del.addEventListener("click",function(){pins.splice(i,1);sel=-1;render();});
+      row.appendChild(n);row.appendChild(mid);row.appendChild(del);
+      pinsEl.appendChild(row);
+    });
+  }
+  function focusNote(i){var tas=pinsEl.querySelectorAll("textarea");if(tas[i])tas[i].focus();}
+  stage.addEventListener("click",function(e){
+    var r=stage.getBoundingClientRect();
+    var x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+    pins.push({x:Math.min(100,Math.max(0,x)),y:Math.min(100,Math.max(0,y)),note:""});
+    sel=pins.length-1;render();focusNote(sel);status("");
+  });
+  function loadFile(f){
+    if(!f||f.type.indexOf("image/")!==0)return;
+    var rd=new FileReader();
+    rd.onload=function(){shot.src=rd.result;shot.hidden=false;sample.hidden=true;imageName=f.name||"pasted image";pins=[];sel=-1;render();status("");};
+    rd.readAsDataURL(f);
+  }
+  document.getElementById("file").addEventListener("change",function(e){loadFile(e.target.files[0]);});
+  ["dragenter","dragover"].forEach(function(ev){stage.addEventListener(ev,function(e){e.preventDefault();stage.classList.add("drag");});});
+  ["dragleave","drop"].forEach(function(ev){stage.addEventListener(ev,function(e){e.preventDefault();stage.classList.remove("drag");});});
+  stage.addEventListener("drop",function(e){loadFile(e.dataTransfer.files[0]);});
+  document.addEventListener("paste",function(e){
+    var items=(e.clipboardData||{}).items||[];
+    for(var i=0;i<items.length;i++){if(items[i].type.indexOf("image/")===0){loadFile(items[i].getAsFile());break;}}
+  });
+  document.getElementById("sampleBtn").addEventListener("click",function(){
+    shot.hidden=true;shot.removeAttribute("src");sample.hidden=false;imageName="sample visual";pins=[];sel=-1;render();status("");
+  });
+  document.getElementById("clearPins").addEventListener("click",function(){pins=[];sel=-1;render();});
+  function buildBatch(){
+    var lines=["PIN NOTES — "+imageName+" — "+pins.length+" pin"+(pins.length===1?"":"s")];
+    pins.forEach(function(p,i){
+      lines.push((i+1)+". ["+p.x.toFixed(1)+"%, "+p.y.toFixed(1)+"%] "+(p.note.trim()||"(no note)"));
+    });
+    return lines.join("\n");
+  }
+  function copyBatch(){
+    if(!batchEl.value)return;
+    function done(){status("Batch copied.");}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(batchEl.value).then(done,function(){batchEl.select();document.execCommand("copy");done();});}
+    else{batchEl.select();document.execCommand("copy");done();}
+  }
+  document.getElementById("submit").addEventListener("click",function(){
+    if(!pins.length){status("No pins yet.");return;}
+    batchEl.value=buildBatch();copyBatch();
+  });
+  document.getElementById("copy").addEventListener("click",function(){
+    if(!batchEl.value&&pins.length)batchEl.value=buildBatch();
+    copyBatch();
+  });
+  document.getElementById("clearAll").addEventListener("click",function(){
+    pins=[];sel=-1;batchEl.value="";render();status("");
+  });
+  render();
+})();
+</script>
+</body>
+</html>
