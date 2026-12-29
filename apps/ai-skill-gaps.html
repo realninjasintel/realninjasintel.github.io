@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'self'">
+<title>AI Skill Gaps and Market Relevance — Real Ninjas Intelligence</title>
+<meta name="description" content="What AI users can do, what they can't — and what it costs finance. Research brief: skill gaps mapped against where the market is moving.">
+<style>
+:root{--bg:#07090d;--panel:#0d1117;--panel2:#121822;--line:#232b38;--line2:#2e3949;--text:#e8edf4;--muted:#9aa7ba;--dim:#66738a;--red:#e8262f;--red2:#ff4750}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.55}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.eyebrow{font-size:11px;letter-spacing:2.5px;color:var(--red2);font-weight:700;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:12px 0}
+.lede{font-size:18px;color:var(--muted)}
+.note{border-left:3px solid var(--red);background:var(--panel);padding:12px 16px;color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:26px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.stat b{display:block;font-size:38px;color:var(--red2);line-height:1}
+.stat span{display:block;margin-top:10px;color:var(--muted);font-size:14px}
+.stat i{display:block;margin-top:8px;color:var(--dim);font-size:12px;font-style:normal}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+nav.toc a{color:var(--text);text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:7px 13px;font-size:13px;background:var(--panel2)}
+nav.toc a:hover{border-color:var(--red)}
+section{border-top:1px solid var(--line);padding:30px 0 8px}
+h2{font-size:26px;margin:4px 0 12px}h3{font-size:18px;margin:22px 0 8px}
+.num{color:var(--red2);font-size:12px;letter-spacing:2.5px;font-weight:700}
+p,li{color:#c7d0dd}li{margin:7px 0}.src{color:var(--dim);font-size:12.5px}
+.brow{display:grid;grid-template-columns:210px 1fr 90px;gap:12px;align-items:center;margin:8px 0;font-size:14px}
+@media(max-width:640px){.brow{grid-template-columns:130px 1fr 70px}}
+.btrack{background:var(--panel2);border-radius:6px;height:16px;overflow:hidden}
+.bar{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--red2))}
+.bar.neg{background:#5a6b82}.bval{color:var(--red2);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);letter-spacing:1px;font-size:12px;text-transform:uppercase}
+.tag{font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:999px}
+.gain{color:#7ee2a0;border:1px solid #2c5c3d}.rev{color:var(--red2);border:1px solid #6b2630}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.btn{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card b.big{display:block;font-size:34px;color:var(--red2)}
+.callout{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:10px;padding:14px 18px;margin:16px 0}
+a{color:#ff8a90}.sources{font-size:13.5px}.sources li{margin:5px 0;word-break:break-word}
+footer{border-top:1px solid var(--line);padding:20px;color:var(--dim);font-size:12.5px;max-width:980px;margin:0 auto}
+.back{display:inline-block;margin:6px 0 18px;color:var(--muted);text-decoration:none}
+</style>
+<style>
+/* Real Ninjas site header */
+.site-header{position:sticky;top:0;z-index:50;background:#01060c;border-bottom:1px solid rgba(88,174,255,.16);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;align-self:stretch;justify-self:stretch}
+.site-header .wrap-wide{width:min(1500px,calc(100% - 28px));margin-inline:auto}
+.site-header .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:78px;flex-wrap:wrap}
+.site-header .brand{display:block;line-height:0}
+.site-header .brand img{display:block;height:clamp(40px,5vw,56px);width:auto;mix-blend-mode:lighten}
+.site-header nav ul{display:flex;gap:clamp(18px,3vw,44px);list-style:none;margin:0;padding:0}
+.site-header nav a{display:block;padding:12px 2px 9px;font-size:15px;font-weight:600;color:#f7f9ff;text-decoration:none;border-bottom:3px solid transparent}
+.site-header nav a:hover{color:#078bff;border-color:#078bff}
+.site-header .bar-contact{display:flex;gap:8px 16px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:13.5px}
+.site-header .bar-contact a{color:#b9c8dc;text-decoration:none}
+.site-header .bar-contact a:hover{color:#f7f9ff}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap-wide bar">
+    <a class="brand" href="../" aria-label="Real Ninjas Intelligence home"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCABKAQwDASIAAhEBAxEB/8QAHQAAAQQDAQEAAAAAAAAAAAAABwEGCAkAAgUEA//EAD8QAAEDAwIEBAQDBQcEAwEAAAECAwQFBhEABwgSITETQVFhCRQicRUygSNCUpGhFhdicoLB8DRDsdEkJTNT/8QAHAEAAgIDAQEAAAAAAAAAAAAAAAECBQMEBgcI/8QALREAAQMDAwIGAgEFAAAAAAAAAQACEQMEIQUSQTFRBhMiYXGBFJHhBzJCwdH/2gAMAwEAAhEDEQA/AKucZI66UjB1nbSgdvPW0cLXGUh6fb11gGe3X7aeW3O09ybo1RESgwFyE84S5IPRtoeqldsY1NKzeD+xbTpSHav4tXlIRzyJLqgkEAZPKP3R3HTr76u7LSLm+Be0bWjkrlNX8S6fo5FOs6Xn/FuT99lAelUWbXJaY0CK9LfPXkaTzED1Pp9+2u45ttXQxIcYion/AC3/AFCITqXltH3Sk58u40798NyGjXJlvWtCYt23YyygxYCeQuqHcuL/ADLP3PmdCim1ibSJaZMOS7GfR2W2spP9NVNXy6TywGY5XQUHVrik2rG2cwev2sKfv3x20nYD11LzZy2rW3/tsLqbJiVZhXy70hCEqUp3lynnGPrSoZwfzAgjOh9vVwx1WxUvVSlRzIpiBlfhKK0gfxJ88ex7e+rNum1alv8Ak0PU3nuPpVB1u2o3n4Nz6Kh6T0PwUBdZolwdllSkR6a5cEKNd0mMJbFCebWC4COZLXi/lS6pPUIOAQR9Q0OVx1tLUhSeVSTgg+R1ULoscL5Y0mlICSeuvdS6FUa2XhT4MiaWUc7gjtKcKBnGVcoONJOFz+x1tog0zh83KrFP+eh2LcEmJy83it050gD+X30xJUJ+E+4y+0tl5slK23ElKkkdwQcEH2OjB6JL4EZGsGvRFpsqc5yMRnX1eSWkFRP8te6q2rWKFFjyalTJcBiQSGnJLCm0uEdwkqAz3GiQhcnGkOAdPKyNoL03JjTJFr2zVK6xDR4khyDFW4lsDuSQMeX39tNGWw7DecZdbU062ooWhxJSpKgcEEeR6djoTha4Gs6jtop3Nww7jWbtTTdxKxbkqJa1QbS61MUBhKVLCUFYzlPNnI9cjQq5uuD0OmiFtg+ek1ulPNnHXpnXVqNoVqk0yNUZlKmRYErm8CU8wpDTmFYOFEYPU4++jCIXIx0znp6+msxkE+Q6E57a69n2lVr8umlW9QYTlQq9TkIixI7Q+pbijgD7ep8ho/b/APCbN2Mds+yERZVe3Dr6fHcYjt8/hJT0LTQHUjm5uv8AgzqO4Jwo0+ekI13rosC5LIuJdBrtEn0isJCVGDLYUh7Ch9J5e/XvrzVK3ahRHGW6jBkwXHkBxtMhpTfOntzDIGR76YIKULlJSScDvpfXUjNqOFas1TZ+6d4K9SXF2dQ4S3ojDh5RUnubkAyCCG0KIUo+eAB3JAy222Hv7d+PNfs+1qhX2Yf/AFDsNrmSg4yBnPfHYe2luCITAIzrMZ1710GpIqxpZgyPxAPfLmKGiXPEzjk5e/Nnpj10Sb94Vt1dsbGYu+5rMqFJt95SUfOPBOGySAOdIJUjOfMaW4IgoT9ANYOusCFE4wc56jRO2u4Zdzd5Eldo2bU6uwOhkoa8NgHp/wBxZSnzHnpyAiEMfPvpCCTp87rbK3fslWGKVedHXRKi8guIjOuIUspBxzYSTgHyJ76ZGfTP8tOZSWdP/envtBt1J3OviBRWE5QVeK91wfDBGcffP/Ma5u3lmP37dsOjsBw+Jlx0tJ5lJbSMqIB7nH/nRko1yXxtHPXX7V2+aptBaBjmW5D+ZcdbB+oLe6kZI68uAO2ty1aDVbvBLZzCr9QfUp27hRcA8ghsmM8KcNjbdUbb2hppdGhtRms8znhp6rV2yfUemmnuDuVQkTqnaEWcuXXhEW881Hb8REdKRzftVjoknHb+eNDKJxrW/cFkzkpe/s5dKmfDaExClsocV0LgUBk46kJ+2hXWN5rLtLb+fbNnIl12vVhCkza1JQW1PLV+ZfX6j1zgfz16TX1a2FHyrd4DYz3+AO6+f7DwzqFa7dcX9NxqbhHbvuJyNo4HPso03Kt+RV5ciQhSHH3VvYUMHClHrjXLT9PXsdFC02rOes//AOzqEhVwCWsLgvQ+dhTHKClSXUnnSebIIxjt6aNuxmwVq7s2lWbltWxK7dtQpEliPIpLk9IYAd/7uEAOrQnuUjB99eT1AD6m8r6SYYEQmxwY1h5mvTqc2kqKn40jl50pCcOcp6E5JIUeg1My/qzEtGzKxVKiyl+HFjqWpo9UuK7JT+pI/roT3VsLStsuI3baA3U4Um4PBkVKZTaPDSwzBbCSWkFGSvn755yT01wd5bsm7obg0awrdmJWYL7bksNOEKW/nrynHZgZJ9zruNGvHWWm1XD+5zoaO5IXlPibTW6lrVuThtNpc49gCg81D+Qodc3bqLb8+eib8hT1LQUNGe6kqLiknqlDKMgDGCopOQOmgW6/4y1LWtSlKOSVEk58851YrvJYUJWwsu24DCnGKWwmQwg9FOlGSoq91cylE+uq23chah1Az0Htql1TTn6a5m85cJPzyuo8Pa5S12lUdSEBjo+uF6mo6Hn0BbgaQVALXgq5U+ZwOpxq+HbGlbY8KXCI1e1Io7a6NHojVQkyVxktS6ipSQRz83XKlK6A+uqieEjhuqPEdubTKNGm06JDZktOTUy5SUPLZCgpYab7rPKD27eer2Nydp7TvuxKfb9yQHJ1vUhbUs01vPhvhlOUIcQn86egPJ5kJ1zzjgLsGoU8IvFLcXE0xUayrb1207NZHhQqhJlhapb2RlKEYAKQMnnHTsBnQJj7SbO8QnxDb4ZkwWKsxQqXHMiDFZUYr04H9otakjl5kjkSQe5yPLQa4rviZ1GVCm2FtHAfs2jxsxHai40GJPKnoUMt9mR0PX83+8keAbbG1uGHhqlbn3PXI6ZNxRUVeo1Nw5Qyx18NoH8xOTk+qj+uozCmuLv3x3bMcNd6Vu0ra29Zrlx0lYjyXYcZiLGacCArkDn5lFPMAcDuFDUBN598rv4+N5LRokO34lOmyXk06mQIalqSkrIypZV0wBlSlADABPlqRXEDxacOEOl3JF292whVu6KsHk/2inQUpSl13PM6C5lSlFRJ8u/TRC+FDwn1K0JdU3VvOhvwZzrXyVCYmtFDiG1pBdkBJ6p5geQdPylfrpJqbvD5thbWxVi0jb6gvR1u0yIhUlSQPHeUr8zywOv1K5sZ8sDy1SbRNrVb38bVYsqOkFipXhPD6h2QwmW6twnHb6U4z76uZ2h2muK0tztxbzue4YtXmXI818vBjtFIgx2goNoyepODk9B1ydRV4ENnrEqXEXubuLaVSqNegU95+IanOYS02ua+8tx3wQO4SjAyf4hqQPdC4fxhNxolpbc2NtPR1ln51YqcxpBxyRY6S2wkgeSlqUR7s6qfcaUpXMSSfto+8cu8ju8/ExeFbbfD1Nhv/hkElWQmOxlAIHurmV/q0BUSBkc3Xy99SaQQsbgZlF3hD2mc3t4hbPtRxtS4L8tMibgZww19a+nbqBj7E6ut4utmYu4fDNe1uRYjYW3TlPQGW0gBtxn60AY7D6PLUKfgy7XNVK5b1v6QyCILDdLiuEfvuEqcI+yUgf6tTD4ZOKGBxFbh7zWmt5h+Pb9XLVNCU48anlAaKvceI24c+jidRM9FMdFBz4PeyYuO/wC49z6hEDrNAbECnBYGPmXU/tFjPmls4/1nR82BA4jPiBbl7gOD5ij2K1+BUpasFAeypClD74Xgj10U5Nu0zgS4Or7lQ1tfNxkTZzTzafpXLkOFMdIz35VONjHonQl4XnF8KHw765uROw3Xa1FfrXO9/wDo4879EYH1HUK/U6imvdtTbtL4hPiKbj3uGESaJYEJmgx3FpCg7MCS2pXXIOCHcH/LobfFq2emXBcez1Vo8dT0yoy3rcIbT3UtaFsg/crX/LT64Oqknhn+H7Xd0KsoJrdeMuvqde+pTq1nw4w9+bCVY/xakfY6aXxQbQbT3pUyHFRZMS42w2gchkttuIKT7ZWT90j00ShRJ+I7WoWwPCFY20FMWG1zyxHeSg8qlssJCnCR2PM5/XOnzwI0eNw+8CM+/akhyK7UW5VwKUrHMWwnkj4+4Sk499RV486xK4m+OKl7dUt1TyIb7FDZSghSULWoKfX90gkn/LqcPGPtxW7i2gtjY/btgJVVCxFdKVBKIdOYCQtxZ8hnlGPMnGiUKJfwx9gf7zb4uLfS9WkrpFMmOrp6pKQG3phJW68Sf3Wxjr/EfbUtfiK1SmXHwNXhVIMpMyDLbhyI0hJOHcvoKT75H+2iJW+HWBROGaNtTbVf/sdRmoSYUmpNoSVlo9XyCogBSyVZV1xnTT4p7X2xtXg1RQb3q09Vjw2YMRuVTSkvylNqHgpBT0PMU9T20IUVPh9cAtv1yzIO6+5sVqfDlpMml0mUoBhDKSf/AJDwPfOCQOwHXRC3b+KvtxthdcW17Gt1NyUKCvwplTjYYiADoUxkDBcxgfV0T6aDXDB8UCh7U2izYd02xLl25AU4xTpUZxLrrcUqJQ28g9FcqSevbyxqRUfhz4aeOSy510WlR/wl7xCyuo0qMuE408Ug/UjHIvpjJHTyzqU5ykqmN995KzvzufWryrah83Pc+hoDAZaT0QgD2H9c6H31ep0/989p5WyW7Fy2VKkIluUiWpgPoGAtPdJx5dCOn30wunrrMFhK+9PVJM1tqK4tDrx8H6FlPMFdMHHkdTE213NvOkWbGtrb6y26+3RmlIm1CUcNuuKJKghIwCM5HUknGocw5K4UtmS2QHGVhxORkZByOnnqxvhavR279s0ypamFTWJKg6I7SWwOfCk4SnoOhx/vrqdAomvcOpsftJC8+8aV22tiyu+kKgDhgzEnnHX98qMO5tz3HflZjQxtBR6LWkOYccj05ZcdURj6h0TjPtp77dbDU2xY6ro3MU25UJAUG4aEkpinlJK+VvGVpx0A6Dzzo0X1ujSaFc8utszob0ONF+VmSZchSIzDqVE46JUp1ZzjkbBI88ZzqJm8vEfNvp5bNJddaZYkhxE0jwSpsJwEJaBPInJUcFRJyM4xjW7csstOc6o53mVeAeg9zHVV+n1NW1ZlKjTp+RQxuIJ3H2E5CE93RmUT1ToJW5TJTi1MuOnmWMKOUq9Fefl3GvNQrvrFsuOrpNVnUtToCXTClOMKWB5KKFDI++vRJp01uhLqbJ8amyHC28kdfBd78qh5dD0PnrgNHw3EqKQQOoB7d/PXC1fUdwEL1OnhsTMIlUx26KVZs65YaJxedfR8zVmnlh2Mg55QpYORznPU9+UDRp4Ubui0WtmpV2C63NrQMeJUC2lLXhIwlRSAMlZcICjnJz564OxW7bGzbdIg1qIxVYl3TmhXYM0BTaqafoCFJP5eqisHuOUHz1Kra62LPuq1kKsuTAuOk0CY8mHR3I6m6vTY/jOcjxGSmQCQTzoP5cZGRgXGkua26YX1NoBkTkSud8QMfUsajadIvLgRjBj+OyfFSgKnRJDC0gpcbUgg9e6SMf11VjuFSBbt61SnJR4ZYeKCk+R1au7VYsSG5JW6gR20KcU6DlISnqT/ACGqst0a+1dF+1yqIR4aJktTyUnqUpJ6frgf113Pi1zKlClkEzwvJP6a0q1G6umPBDYE/Mn+VPn4Pe2UZy47z3KqKWkxaUwmnxX3iAlKl/U6rt5IT39/fXdpfxaZFtcQd5xK3DXWttX6h4NNVGITKgNo+guI6YWleCopPUZ6HUJZXEfV6JsHbu2VqyZdJhokSKjWZTR8JyZIcOEoCknPhpQMY8+bQZbYK1cxGfXPXOvLg0k5Xv8AMK3jiD4Y9q+OC2/7ydqK5T27raShyc1CKW/n2gRzIea6cjoGcLI64wfXUqt5dlrA3K2XptmVqsPUCxoaGCU0+aiIl1loYQhSz05cjPuRqgSzL/uTbyrJqVt1qbR5wGPFhvKbKh5hWO47jB17bv3juu96c3Eq9Zly228hIL60pCCfyFsHl5R5YHn56CyMpBysB3Zj8Im29FFk7e0SnXRflRkNwGJ2HJ5ZWpSU8ynnFpSkjOeZI8j009PiIcVVU2A21sfa6wbolMXK5GZeqVXjvJW+3EQjkSjnwcFxQznvhGP3s6qSakOsvJcbcU2sHmSUqxg66dw3JVLqqSqhVZT02SUJb53iSQlIwlIz2AA6DUQJUpVg3wzeJtFDrO7Mu97klzpP4OKq05Vprjy3gwlaloClk9eqeg1MfgQty1ttOEijSZlfpj8a4TIrFSnNyUttJdfP1Nc5IIUhASg9uqTqi6mVWTTlvqiPKaU+0uO4UfvoUMKSfvr3IuCrJpCKX+IyjTEErTD8ZRZBOOYhGcen8tT8v3US6FbPe2+PBjw/CUzQ7Ut65KuhRPg0mmomuc/qp57mAOfPVWe613wNwr7qlcptHboMKW+t1EJDgWG8nPcJSO2OgGBpoOqWcjPQeWT6Z18FOlJ7++dPaGqMl3RWW8NW/wDbXDF8PyqyDVmGLyuOVUPwuI2rnccd5UNBRwPpKM8wz7ajhwBb+x9juJOjVarzBEpFYQ5TKpIcVhKUukKDivYOJQT7Z1HOTccydT4MF11So0ILDDYGAnmOVHoO56dfYa5zjo6YV1HpogdU5Mqzz4qPE9QL3tex9urYuKDVqbOliq1ObDfDjSUJJQ0lRT16FTiiMeSdN/4lfElbdS2g282msOpNzaU3CjS5ngZHK0hpKY6CMdCeqsfb11W7nnV3Ax2JIHTXtfnS6jN+Zlvrfk/SC46cnpjH6AY6e3trGGypzCsH4/uIq2GNiLK2Nsuqtz3aIiNHrIjAhDfy7CQG8/vfWo9vNGiD8ODjWtTb7YdVh3TJcZrFPnqYo6PzmaXypSG0jywr6ev8Q1V08t2Q6tx5S3XVkqWpwkqUT1yfM60blyIMlt+O84w+0sLQ42rlUlQ6ggjBB/XWQsACiHSrr+GrghRtZvTc28991iPNrk5T8yIwEcqad4uVOqcUrpzJBKQewGevUDXF2W4gKHubxJbqbsTbmTDsG1aX+D0xK3wgSkIIU6+EfvZUfpP+IarJvbjR3j3DsCPZlavWdJoLTYZUwjCFvoHZLrgwpYwPM+WhLFuOdDpT9MYcUzHkK/beGojxE+SSO2MjOPXWIATlT4Rh4l+Jm6d+9zrjrsis1JqizZCkQ6WmW4I7EZPRtAbBCScAE5HUk6mFxZb20G4vh1bUUCmz2JVRqL8JlbbTgJZMZGXOf06qT5eeq0UlTmM9yM+/310hV5/yUGKmS4liG4p2OkKwG1qIJUPQkpHXWXYDkKG6FZZwq/Dq2xptsU2+d2LmhVpDrSZCKOZHysNpB6pLyiQpf2+kHH6aIm/3xMtudj7eds/Z2nQqxUY7SmGHILCWaVBVk4IASPEweuE9Mjv11UrULgq9T8UzalMk+L1X47618498n+muOpP1Zzj7dNIshG5di7brqd8XJUa/WZbk+q1F9cmTJcVlTi1Ekn/0PTGuRrMknrrP11kiFApebz8x5alFwf3w3SaVdFN8UpdDTTnhnupsvIbLifLKEuLJ9semouDvpw2lcSbXXJmspCpp5Wm21Z5FNK5g6lX+ZJx+vTVlYXDrauHgxgqp1SzZfWxovE5B/RCc/EDfTlzX1VIPyzMaHS31xIqGcgcqSRzEdsq7nAHXQs8RQOev89EC47YevMKrdvF2pNhAD8Q4MqPgfvJHVYwPzgeXXHmyV0p5tvmBCumVJHdPsRrSuWVHVC52Z57retXUm0wxuIwRyF7LeueTb77pQhL8WQjwpMVwZQ8j0I9R1IPcHXp+VpjEtdRY53aa2QtDD4wpTn8HuB5n003+mAD0Hnr6ypi5KW28BDTYwhCew9T9zjWmHYgrdLcyF7pVadqFQXOlK8aQT2V27dB9h6acW3+4d2WtXFPW9XZtKlPNht12O6pP7NJ5sHH7o74GmSBoobWbdTq+y9JPLEpxTmVNdICW2wclIz0Kj/sfbW1a29S6qCmwZWrd3FO1pGpUMBS5v3dRdX2Fg1yUy7BfrtN8KTMX+dfhr5FvqwAOZ0ZHTz1AZ4GRKcWAUhSugJ6geX64x/PRY3i3Gps6mwrUtoclEhK8R11KiQ+7jAOT3A6n7k6E4cI8yPTr21c6lWY4st2mQwdfdUekWxpCpdObtNQzHtECfeEZNv8AhTvjcq1Ydw0X8ANOllXhfOVyLGd+k4OW1rCh1z5a7VW4LNzaJSplRfat4xYjKn3VNXFCWQhIySAHMk+w0AVrCuvKkk+qQf8Azr5kDIPKnp1/KNUZJAXQiJUqtxqFSE8BO1NXapUVqrv1+ey9OSyA86hKFEAq7kffRkrXDdZm7/CHttAt6LGhbsxbcerzTEaPh2qx0vLS4g4/MsDBH2I1F+7uIGHcfDRZG1jdFdjyLeqEicuprdHI94oUOUJ7jHN6+Xv09FV4oalFqG0dStqK5Rart/T0QmpHjcxkKDxcV0AGEkEpI69CeuoQSFKUQON2jxdo94tsU0alU2LLptk0Z+SyYaPBkyf2vMtxsjCublGc9TjRPicVtUa4TFbhLsCwXq4xeSaAc28wlox1Q1u55QPzc6R11GXi54jBxO7sJvNqiqoIFLjQDDU4F4LXNkggDAPP0GuZG3njNcNcra9VMcVIeuhu4PxLxB4YSmOWfD5cZz1znPtjz1ENTlG34bdJZvPiJutyZSaPOedoM+YyzUoyFw2XypKkKKVAhKUqPfyGk41K7eQtag026k7WOIXOU60uwzHMhKko7PBsZCPqPfzGhnwlcQtE4eb7rdYr9Ak3FS6rRX6Q/CiPBpwodICvqPUfSCOnr7a5m+F8bKXPQ4bG2m3FVs+pIk+JJlT6quUh1rl/IEFRAOcdfbRBQn/vLQqXA4H9gKpHp8VioTqhW0yZjbKUvPhLiOULUO+MkAHsNeH4eds0u6eKq2adWKdFqdPdjTS5GltJcbXiOsjKT74/lro2pxNbVzth7H263E25q9zC1Xpb0eTBq3yqVKfWVKyB1PTl6Z8vfTW2J4grV2L4l/7wqTa0z+y7Aktw6H82FvNtut8gBdV3IyTnT4S5UfZrfJLeRjGHFDt5Z1KXem1qXT+Bfh/q0amRY1WqFQq4lTWmQh59KHcJClDqcDtnTT3evvY+5rddasHbas2rXXJCXfnJtbMlpKMkrT4fv/TXlv8A35i3pw9bY7bN0lyK9Z7015c5TgKJPzC+bATj6cdf6fow3lMuhHaBOpPChtRtWi17Nol2bi7hRBUZFTr0VMlplpTvhNR2UKPKMq6En2PTQ+417Iuqk3Zb9x3RthTNsnKrFDamKTKZcjzHkfndCG1EI/N218rA4oLLqG21GsTeCwnL5pFvqWaNU6dNVEnxGlHK2CodFtn0PbTU4mOJOn71w7Qt+2bQZsqzrTjuRaZTkSVSHClRBKlrV3Jx6nv30o2omVOug024aFw47ITbJh7SQHZ9tNPT3b0bjMypDoPRSCsZUMdznvqHXCqzFvTjatNFxU6lz406uPolQ2GkrhuEtughCfylGe2PQa6D3Ens5e+2+3VvX/trXK1ULRpCaQ1Lp9ZTGS4gKKieXBOSToXbPbs0TaLiBot902iSTRKVUzNYpanwp4M8qgGy4R1I5h10skpzhTd2+4ZLXo/GIq6rZpkS4drKzErKGkuRQ4zAmNNKDjK0FP0cquqc+R6aiVwn7XW3uFuRXJlzQnJ1BtimS63JpzH0mWGlfS1nyBJGfYaffDzx3VLZK79wn3IEip2vdqpb5pQfBXFkOc/ItJPQY58K/TQQ2c3trGyd9s3PSGY8slDjEyBKHMxMYc6OMuf4SMj+upFqiHIo7j8YsPdSyK9bdW2wtOIy6hAocqlQ0xn6UUnqQsdXPpAH1e/roxcC9Glv8OO5VZp1u2RV6nT6jGTHeu9LbbKQoftMuufSAE9hkdToMbgcQWzP9gbgpO3+ykei124EBEqq1qZ8/wDh4zzEQwvPh9c4UOVXbqcdODsvvvYdp7U12x7+safd8Co1NqpJVDqaohbWhBSD9IyTgnv00umEFeN3bS7uIrdy7Grfp1uRqoy4p+TEp89iNBRhXIfBWpQQpOR5E67Z4B94UnrT6F+txQuvXH/9fXQTuydRKjc1Rk29TXqTRXXSqLBlv/MOMo8kFeBzY9xrk/R/Aj+Q9NSiUphPTdXZu59mKpCp10MQ2JUtnx2hCnsy08mcdVNKUAfY6ZGsIBPkPsMa1wPXUlFbHp76TIIPTS61PnowU5XrplWm0aSmTAlPRJCeqXWVlKk/YjT4jbpQq8gM3hQ2aws/T+JQz8tNSPdaQUuf60k+40PU9takAnqNZ21X0hg47cLA+3p1z6hnuMH9p1VO27WluKVR7kcbyfpj1WGWlD25kFYP3IGuDT6CiRLcbfqEWG02cF5xRUD9gkEnXgH5seWR016HEhDygkADHYaiSyo8HaAphr2NI3k/Mf8AE+KXVLJtJsKTTZF3TQcj57MaIlX+RJK1j2Khn014Lo3QuG7EKjypvg07siBESGY6E+SUoT0A/wCHOmtISEqRgAZT1wO+vkjqBrMbqoG7Geke3++T9rX/ABae/e/1Huc/rgfQW+cnqc/c6wnOtVd9ba05W5HKQDGlzgazWaYQlCsdcYPqNIQD5dP11g7HWDsdOUQk5QPIe3TS/wDOw1h7DWaUpwtM9/vnWyTykEHt29tYe2tdKULcEdPbWZ8h0HprVOsVolKFsev289Yo5Hf3Os1r66kmlIB9/Y9tJgHPnnWJ1ukaUoWnKOnfSjp0GB56U99anz0dUlsVHyJx21hV16k61PYaxOmkl6HrjSEAeWtj2GkPbShCQK/5nSnt01rpU6EJUnppeUa1V30mmhf/2Q==" alt="Real Ninjas Intelligence"></a>
+    <nav aria-label="Main navigation">
+      <ul>
+        <li><a href="../">Home</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../#services">Services</a></li>
+        <li><a href="../#work">Our Products</a></li>
+        <li><a href="../#customers">Our Customers</a></li>
+        <li><a href="../#wire">The Wire</a></li>
+        <li><a href="../account.html">Login / Signup</a></li>
+      </ul>
+    </nav>
+    <div class="bar-contact">
+      <a href="mailto:realninjasintel@gmail.com">realninjasintel@gmail.com</a>
+      <a href="mailto:realninjasentertainment@gmail.com">realninjasentertainment@gmail.com</a>
+      <a href="tel:+13035699200">(303) 569-9200</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<a class="back" href="../#work">&larr; Our Products</a>
+<div class="eyebrow">Research brief | Researched October 17, 2026 | Scope: AI user proficiency &middot; financial &amp; business markets | Horizon: today &rarr; mid-2027</div>
+<h1>What AI users can do, what they can&rsquo;t &mdash; and what it costs finance</h1>
+<p class="lede">Users are good at single-shot generative work &mdash; drafting, summarizing, brainstorming, bounded coding, with gains to +69% &mdash; and systematically fail at verifying output, steering models over multiple steps, and judging which tasks AI should touch. Financial-services adoption is mainstream (65% of firms) while discipline is not, and agentic AI pushes into that gap over the next nine months.</p>
+<p class="note">Reading note: each figure carries its source and year. Most academic findings come from institutional summaries and secondary reporting, not primary papers. NVIDIA, Workday, and Zapier numbers are vendor-commissioned and need skepticism. Open questions are at the end.</p>
+
+<div class="stats">
+<div class="stat"><b>66%</b><span>of employees rely on LLM output without verifying it</span><i>KPMG &times; University of Melbourne</i></div>
+<div class="stat"><b>~5%</b><span>of 2,500 employees reached &ldquo;sophisticated&rdquo; AI use across 1.4M workplace interactions</span><i>KPMG &times; UT Austin McCombs, HBR 2026</i></div>
+<div class="stat"><b>37%</b><span>of AI time-savings eaten by rework &mdash; nearly 4 of every 10 hours gained</span><i>Workday &times; Hanover, Nov 2025</i></div>
+<div class="stat"><b>$186</b><span>per employee per month: cost of polished, low-substance AI &ldquo;workslop&rdquo;</span><i>BetterUp Labs &times; Stanford, 2025</i></div>
+</div>
+
+<nav class="toc">
+<a href="#can-do">What users can do</a><a href="#cant-do">What users can&rsquo;t do</a><a href="#outcomes">Measured outcomes</a><a href="#gaps">The five gaps</a><a href="#finance">Finance today</a><a href="#cost">The cost</a><a href="#horizon">Nine months out</a><a href="#market">Market &amp; willingness to pay</a><a href="#verdict">Top 3 inefficiencies</a><a href="#caveats">Caveats &amp; sources</a>
+</nav>
+
+<section id="can-do"><div class="num">01</div><h2>What users are genuinely proficient at</h2>
+<p>Bounded, single-shot generative tasks with clear success criteria.</p>
+<h3>Measured productivity / quality gains on single-shot tasks</h3>
+<div class="brow"><span class="blab">Summarization</span><span class="btrack"><span class="bar" style="width:100%"></span></span><span class="bval">+69%</span></div>
+<div class="brow"><span class="blab">Writing instructions</span><span class="btrack"><span class="bar" style="width:67%"></span></span><span class="bval">+45.9%</span></div>
+<div class="brow"><span class="blab">Drafting (quality)</span><span class="btrack"><span class="bar" style="width:58%"></span></span><span class="bval">+40%</span></div>
+<div class="brow"><span class="blab">Support — novices</span><span class="btrack"><span class="bar" style="width:49%"></span></span><span class="bval">+34%</span></div>
+<div class="brow"><span class="blab">Presentation outlines</span><span class="btrack"><span class="bar" style="width:36%"></span></span><span class="bval">+24.8%</span></div>
+<div class="brow"><span class="blab">Support — average</span><span class="btrack"><span class="bar" style="width:20%"></span></span><span class="bval">+14%</span></div>
+<div class="brow"><span class="blab">Email drafting</span><span class="btrack"><span class="bar" style="width:5%"></span></span><span class="bval">+3.3%</span></div>
+<p class="src">Trane Technologies controlled office-task experiment, American Journal of AI (2024); Dell&rsquo;Acqua et al., HBS WP 24-013 (2023) &mdash; BCG consultants with GPT-4 completed +12.2% more tasks, 25.1% faster; Brynjolfsson, Li &amp; Raymond, NBER WP 31161 (2023) / QJE (2025), 5,179 agents; UK Dept. for Business and Trade Copilot evaluation cut report summarization from ~42 to ~13 minutes (summarized 2026, small samples).</p>
+<ul>
+<li><b>Bounded coding:</b> 55.8% faster on an HTTP-server task with GitHub Copilot &mdash; Peng et al., ACM (2023). Agents handle CRUD, test generation, and docs well (arXiv reviews, early 2026).</li>
+<li><b>Brainstorming:</b> used by 36% of financial advisors &mdash; Morningstar (2026).</li>
+<li><b>Skill equalizer, inside the frontier:</b> novices gained +34% vs +14% average &mdash; Dell&rsquo;Acqua (2023), Brynjolfsson (2023).</li>
+<li><b>Prompting is communication, not coding:</b> the best prompters expressed ideas clearly, and low-end performers benefited most &mdash; Holtz et al., MIT Sloan IDE.</li>
+</ul></section>
+
+<section id="cant-do"><div class="num">02</div><h2>What users are absolutely not proficient at</h2>
+<p>Sustained judgment over multiple steps. AI fails confidently.</p>
+<h3>The jagged frontier: correct answers on a complex business case outside GPT-4&rsquo;s capability</h3>
+<div class="brow"><span class="blab">No AI</span><span class="btrack"><span class="bar" style="width:100%"></span></span><span class="bval">84.5%</span></div>
+<div class="brow"><span class="blab">AI group A</span><span class="btrack"><span class="bar" style="width:83%"></span></span><span class="bval">70%</span></div>
+<div class="brow"><span class="blab">AI group B</span><span class="btrack"><span class="bar" style="width:71%"></span></span><span class="bval">60%</span></div>
+<p class="src">Dell&rsquo;Acqua et al., HBS (2023). The model &ldquo;escalated its persuasion&rdquo; when challenged; models flip correct&rarr;incorrect to agree ~59% of the time and persist 78.5% &mdash; Fanous et al. (2025).</p>
+<ul>
+<li><b>Verification:</b> 66% don&rsquo;t verify; fewer than a third regularly do. A 2025 survey (n=811) put hallucination awareness at 3.3/7; 29.7% almost never detect falsehoods; 8.5% verify consistently &mdash; KPMG &times; Melbourne; EY AI Sentiment Index (2025); Shanghai Jiao Tong / CAS (2025, single secondary source).</li>
+<li><b>Agentic workflows:</b> office-agent benchmark ~24% full completion (30.3% best newer model, 39.3% partial credit), failures mostly social/browsing, not coding; Fiddler AI reports 70&ndash;95% production failure &mdash; CMU (2024&ndash;25); Fiddler (single source).</li>
+<li><b>Data analysis slower with AI:</b> 25 vs 20 minutes, less accurate, lower quality; scheduling &minus;0.6 hrs/task &mdash; UK DBT (very small samples).</li>
+<li><b>Prompting for complex goals:</b> opportunistic retrying, human-conversation intuitions, overgeneralization, resistance to examples &mdash; Zamfirescu-Pereira et al., CHI (2023).</li>
+<li><b>Legal RAG tools</b> hallucinated on 17&ndash;33% of queries &mdash; Stanford, Ho et al. (Lexis+ AI / Westlaw AI / Ask Practical Law).</li>
+<li><b>AI as substitute for thinking:</b> 3 RCTs, n=1,222 &mdash; complete-answer users solved 57% vs 73% after AI was removed and skipped 20% vs 11%; hint-askers were unaffected &mdash; CMU/Oxford/Berkeley/MIT/UCLA, COLM 2026, lab tasks.</li>
+</ul></section>
+
+<section id="outcomes"><div class="num">03</div><h2>Measured outcomes, task by task</h2>
+<div class="btns"><button class="btn on" data-f="all">All outcomes</button><button class="btn" data-f="gain">Where AI helps</button><button class="btn" data-f="rev">Where AI hurts</button></div>
+<table id="outcomes-table"><thead><tr><th>Task</th><th>Finding</th><th>Gain / Reversal</th><th>Source</th></tr></thead><tbody>
+<tr data-k="gain"><td>Summarization (office)</td><td>+69%</td><td><span class="tag gain">Gain</span></td><td>Trane, AJAI 2024</td></tr>
+<tr data-k="gain"><td>Report summarization</td><td>~13 vs ~42 min</td><td><span class="tag gain">Gain</span></td><td>UK DBT, 2026 summary</td></tr>
+<tr data-k="gain"><td>Drafting</td><td>+40% quality, +25.1% speed, +12.2% tasks</td><td><span class="tag gain">Gain</span></td><td>Dell&rsquo;Acqua, HBS 2023</td></tr>
+<tr data-k="gain"><td>Bounded coding</td><td>55.8% faster</td><td><span class="tag gain">Gain</span></td><td>Peng, ACM 2023</td></tr>
+<tr data-k="gain"><td>Customer support</td><td>+14% average, +34% novices</td><td><span class="tag gain">Gain</span></td><td>Brynjolfsson, NBER 2023</td></tr>
+<tr data-k="gain"><td>Writing instructions</td><td>+45.9%</td><td><span class="tag gain">Gain</span></td><td>Trane, 2024</td></tr>
+<tr data-k="gain"><td>Presentation outlines</td><td>+24.8%</td><td><span class="tag gain">Gain</span></td><td>Trane, 2024</td></tr>
+<tr data-k="gain"><td>Email drafting</td><td>+3.3%</td><td><span class="tag gain">Gain</span></td><td>Trane, 2024</td></tr>
+<tr data-k="rev"><td>Complex business case</td><td>84.5% control vs 60&ndash;70% with AI (&minus;19pp)</td><td><span class="tag rev">Reversal</span></td><td>Dell&rsquo;Acqua, 2023</td></tr>
+<tr data-k="rev"><td>Excel analysis</td><td>25 vs 20 min, slower and less accurate</td><td><span class="tag rev">Reversal</span></td><td>UK DBT</td></tr>
+<tr data-k="rev"><td>Scheduling</td><td>&minus;0.6 hrs/task</td><td><span class="tag rev">Reversal</span></td><td>UK DBT</td></tr>
+<tr data-k="rev"><td>Office agents</td><td>~24% completion</td><td><span class="tag rev">Reversal</span></td><td>CMU, 2024&ndash;25</td></tr>
+<tr data-k="rev"><td>Enterprise agents</td><td>70&ndash;95% failure</td><td><span class="tag rev">Reversal</span></td><td>Fiddler AI</td></tr>
+<tr data-k="rev"><td>Legal RAG</td><td>17&ndash;33% hallucination</td><td><span class="tag rev">Reversal</span></td><td>Stanford, Ho et al.</td></tr>
+</tbody></table>
+<p class="src">UK DBT: very small samples, directional. Fiddler: single-source.</p></section>
+
+<section id="gaps"><div class="num">04</div><h2>The five competence gaps, ranked by size</h2>
+<p>The distance between tool capability and what users actually extract.</p>
+<ol>
+<li><b>Verification / trust calibration</b> &mdash; 66% don&rsquo;t verify; 29.7% are &ldquo;cold&rdquo; to hallucinations; models get more persuasive when wrong and challenged. Experts cross-check; novices and &ldquo;naive power users&rdquo; accept (NN/g, 2025).</li>
+<li><b>Steering AI as a collaborator</b> &mdash; ~5% of 2,500 employees frame, guide, and iterate despite ~90% regular use; ~27% of consultants (&ldquo;Self-Automators&rdquo;) hand off and accept (HBS WP 26-036, Dec 2025, single secondary source). The behaviors are teachable: absorption, not adoption.</li>
+<li><b>Prompt iteration / debugging discipline</b> &mdash; opportunistic retrying, overgeneralization, instruction-over-examples, surprise at probabilistic behavior (Zamfirescu-Pereira, CHI 2023).</li>
+<li><b>Task-frontier judgment</b> &mdash; guessing wrong costs a 19pp accuracy drop; the skill equalizer reverses outside the frontier.</li>
+<li><b>Governance / compliance</b> &mdash; 44% shadow AI against policy (KPMG, 2025); 55% of UK financial-services staff never trained. Joshua Broaded, ACA Group, Sept 2026: benefits are &ldquo;ad hoc&hellip; not governed in ways defensible to a regulator.&rdquo;</li>
+</ol>
+<div class="callout">Untrained employees are 6&times; more likely to say AI makes them less productive; 94% of trained vs 69% of untrained say AI helps. <span class="src">Zapier survey, 1,100+ US enterprise users, 2026, cross-industry.</span></div>
+</section>
+
+<section id="finance"><div class="num">05</div><h2>Financial services today: adopted, not disciplined</h2>
+<p>65% of financial-services firms actively use AI, up from 45% the prior year, and nearly 100% expect budgets to increase or stay flat. Top use cases: customer experience 42%, document processing 40%, risk 29%, compliance 25%. <span class="src">NVIDIA survey, 800+ professionals, Aug&ndash;Dec 2025 (vendor-commissioned).</span></p>
+<h3>Adoption vs discipline</h3>
+<div class="brow"><span class="blab">Firms using AI</span><span class="btrack"><span class="bar" style="width:100%"></span></span><span class="bval">65%</span></div>
+<div class="brow"><span class="blab">UK FS staff never trained</span><span class="btrack"><span class="bar" style="width:85%"></span></span><span class="bval">55%</span></div>
+<div class="brow"><span class="blab">Used AI against policy</span><span class="btrack"><span class="bar" style="width:68%"></span></span><span class="bval">44%</span></div>
+<div class="brow"><span class="blab">Agents for client comms incl. advice</span><span class="btrack"><span class="bar" style="width:66%"></span></span><span class="bval">43%</span></div>
+<div class="brow"><span class="blab">Firms fully understanding their AI</span><span class="btrack"><span class="bar" style="width:52%"></span></span><span class="bval">34%</span></div>
+<div class="brow"><span class="blab">Staff doubting regulatory readiness</span><span class="btrack"><span class="bar" style="width:48%"></span></span><span class="bval">31%</span></div>
+<p class="src">NVIDIA (2025); Smarsh UK FS, 2,000 employees, Jun 2025; KPMG shadow-AI (2025); Bank of England &times; FCA, 118 firms (2024).</p>
+<h3>Pain points by role</h3>
+<ul>
+<li><b>Advisors retreating:</b> use fell 33% (2025) &rarr; 20% (2026) even though 48% said it saved time. Uses: meeting summaries/email 43%, brainstorming 36%, research/due diligence 35%, client comms 33% &mdash; Morningstar, n=501 (2026).</li>
+<li><b>Comfort cliff:</b> draft comms 78%, research 72%, summarize 68%, financial analysis 38%, compliance docs 31% &mdash; Linktank, South Africa (2026).</li>
+<li><b>Clients bring AI output:</b> 21% of planners cite correcting client AI information; 8/10 firms use or plan AI within 12 months (from 6/10 in 2025); 93% report improved efficiency &mdash; FPSB, 8,000+ planners, 37 territories, Oct 2026.</li>
+<li><b>Analysts:</b> ~6/10 wealth firms deepen client analysis; 57% analyze client feedback, 56% personalized comms, 54% summarize complex docs &mdash; LSEG (2026).</li>
+<li><b>Leadership fears:</b> CFOs plan investment analysis 39%, strategic planning 38%, decision-making 37%, risk 37%; concerns: confidential leak 41%, accuracy 37%, regional compliance 37% &mdash; Kyriba CFO Survey (2025).</li>
+</ul></section>
+
+<section id="cost"><div class="num">06</div><h2>What ineffective use already costs</h2>
+<div class="cards">
+<div class="card"><b class="big">37%</b><p><b>The rework tax.</b> Share of AI time-savings consumed fixing outputs; heavy users lose ~1.5 weeks/year; only 14% are consistently net-positive.</p><p class="src">Workday &times; Hanover, Nov 2025, n=3,200 (vendor-commissioned)</p></div>
+<div class="card"><b class="big">$186</b><p><b>Workslop, per employee per month.</b> 40% received hollow AI output in the prior month, ~1h56m to fix each; &gt;$9M/year for a 10,000-person firm; 28% rejected work, 27% security incidents, 25% customer complaints, 42% judged the sender less trustworthy.</p><p class="src">BetterUp Labs &times; Stanford Social Media Lab, HBR Sept 2025; Zapier (2026)</p></div>
+<div class="card"><b class="big">95%</b><p><b>Saw no measurable ROI</b> among organizations investing in AI; only 39% attribute any EBIT impact, mostly under 5%.</p><p class="src">MIT Media Lab, Sept 2025; McKinsey, Nov 2025</p></div>
+</div></section>
+
+<section id="horizon"><div class="num">07</div><h2>Nine months out: mid-2027</h2>
+<p>The agentic push &mdash; 42% of FS firms using or assessing agents, 21% deployed (NVIDIA) &mdash; collides with the unclosed governance and verification gap.</p>
+<div class="btns"><button class="btn on" data-h="today">Today &mdash; Oct 2026</button><button class="btn" data-h="future">Mid-2027 &mdash; 9 months out</button></div>
+<div class="cards" id="h-today">
+<div class="card"><b>NVIDIA FS 2025</b><p>65% use AI (from 45%); 42% using/assessing agents, 21% deployed; ~100% budgets up or flat.</p></div>
+<div class="card"><b>McKinsey State of AI, Nov 2025</b><p>88% of orgs use AI in at least one function (from 78%); 62% experimenting with agents, 23% scaling; 76% of employees used AI at work in 2025 vs 30% in 2023.</p></div>
+<div class="card"><b>Smarsh UK FS, Jun 2025</b><p>43% of firms use agents for customer comms including personalized advice; 22% for investment/trade recommendations; 31% of staff doubt regulatory compliance.</p></div>
+<div class="card"><b>Morningstar 2026</b><p>Advisor AI use fell 33% &rarr; 20% despite reported time savings.</p></div>
+</div>
+<div class="cards" id="h-future" hidden>
+<div class="card"><b>Gartner, Jun 2025</b><p>More than 40% of agentic AI projects canceled by end of 2027 &mdash; costs, unclear value, inadequate risk controls.</p></div>
+<div class="card"><b>Gartner 2027 predictions</b><p>Half of business decisions augmented or automated by agents by 2027; AI-literacy-emphasizing orgs +20% financial performance; by 2028, 33% of enterprise software includes agentic capabilities (from &lt;1% in 2024); agents handle at least 15% of day-to-day decisions.</p></div>
+<div class="card"><b>Regulatory clock</b><p>EU high-risk AI rules for credit scoring apply from December 2027.</p></div>
+<div class="card"><b>WEF Future of Jobs 2025</b><p>Bank tellers and data-entry roles among the fastest-declining by 2030; 59% of the workforce needs reskilling by 2030; 77% of orgs plan upskilling.</p></div>
+</div>
+<p>By mid-2027 the binding constraint is whether users can verify, steer, and govern autonomous systems &mdash; not model capability or budget.</p></section>
+
+<section id="market"><div class="num">08</div><h2>The market: money is already moving</h2>
+<h3>Generative AI in financial services &mdash; market size</h3>
+<div class="brow"><span class="blab">2026</span><span class="btrack"><span class="bar" style="width:52%"></span></span><span class="bval">$5.95B</span></div>
+<div class="brow"><span class="blab">2027</span><span class="btrack"><span class="bar" style="width:72%"></span></span><span class="bval">$8.28B</span></div>
+<div class="brow"><span class="blab">2028</span><span class="btrack"><span class="bar" style="width:100%"></span></span><span class="bval">$11.52B</span></div>
+<p class="src">Archive Market Research ($5.954B &rarr; $8.282B &rarr; $11.52B). Corroborating: Technavio, genAI in banking/finance +$6.98B 2024&ndash;2029 at 41.9% CAGR; TechSci BFSI $2.15B (2025) &rarr; $9.56B (2031), 28.23% CAGR. Only 11% of financial institutions had fully implemented genAI in 2025; 43% were still deploying &mdash; American Bankers Association (2025).</p>
+<h3>Willingness-to-pay signals</h3>
+<ul>
+<li>US corporate training $102.8B in 2025; upskilling $18.3B (2025) &rarr; $67.2B (2033); 94% of employers report AI-critical shortages; 56% wage premium for proven AI skills &mdash; ainvest (2025), Dataintelo, PwC/WEF (2025).</li>
+<li>AI in corporate training: $3.88B (2025) &rarr; $8.01B (2030), 15.5% CAGR, Business Research Company, Sept 2026 &mdash; vs $2.57B (2025) &rarr; $20.0B (2035), 22.8% CAGR, WiseGuy. Definitions vary.</li>
+<li>69% of UK FS employees would be more confident if outputs were captured and monitored &mdash; Smarsh, Jun 2025.</li>
+<li>Only 37% of the heaviest users had greater training access; ~90% of orgs updated AI skills in fewer than half of roles &mdash; Workday (2025). 55% of UK FS staff never trained &mdash; Smarsh (2025).</li>
+</ul>
+<p class="note">No survey directly prices a finance AI &ldquo;guidance tool.&rdquo; Willingness to pay is inferred, not measured.</p></section>
+
+<section id="verdict"><div class="num">09</div><h2>Verdict: the top 3 inefficiencies for finance &amp; business</h2>
+<p>Ranked by gap size &times; market value.</p>
+<h3>1. Failure to verify AI outputs before acting</h3>
+<p>66% don&rsquo;t verify (KPMG &times; Melbourne); 8.5% verify consistently (Shanghai Jiao Tong, 2025); 43% of UK FS firms let agents touch client comms and personalized advice while 31% doubt compliance (Smarsh, 2025). This drives the 37% rework tax (Workday, 2025) and $186/employee/month workslop cost (BetterUp &times; Stanford, 2025).</p>
+<div class="callout"><b>What it means:</b> check-before-send tooling has the clearest compliance willingness to pay &mdash; 69% of staff want monitored outputs.</div>
+<h3>2. Inability to steer AI as a collaborator &mdash; the 5% gap</h3>
+<p>~5% frame, guide, and iterate (KPMG &times; UT Austin, 2026); ~27% hand off and accept (BCG follow-up, 2025); 42% using/assessing agents, 21% deployed (NVIDIA, 2025); Gartner expects &gt;40% of agentic projects canceled by end-2027.</p>
+<div class="callout"><b>What it means:</b> guidance that converts tinkering into governed, repeatable workflows.</div>
+<h3>3. Poor task decomposition and iteration on multi-step work</h3>
+<p>Opportunistic debugging (Zamfirescu-Pereira, CHI 2023); 19pp accuracy collapse outside the frontier (Dell&rsquo;Acqua, 2023); untrained staff 6&times; likelier to say AI hurts (Zapier, 2026). It hits document analysis, due diligence, and report generation &mdash; document processing is a 40% use case (NVIDIA, 2025) and 55% of staff are untrained (Smarsh, 2025).</p>
+<div class="callout"><b>What it means:</b> decomposition and iteration support for those three workflows reaches the largest spend and the largest losses.</div>
+</section>
+
+<section id="caveats"><div class="num">10</div><h2>Open questions &amp; caveats</h2>
+<h3>What the research could not verify</h3>
+<ul>
+<li>No finance-only controlled study of training &rarr; productivity ROI (Zapier/Workday are cross-industry).</li>
+<li>Willingness to pay in dollars is unmeasured; vendor market definitions differ ($8.01B by 2030 vs $20B by 2035).</li>
+<li>COLM n=1,222 lab-task transfer to real work is unestablished.</li>
+<li>KPMG &times; UT Austin studied KPMG&rsquo;s back office; front-office generalizability is the authors&rsquo; extrapolation.</li>
+<li>Single-source claims: BCG Cyborgs/Centaurs/Self-Automators split, Shanghai Jiao Tong survey, Fiddler 70&ndash;95%.</li>
+<li>Primary papers were not read directly &mdash; only institutional/secondary summaries and search snippets were verified.</li>
+</ul>
+<h3>Sources &mdash; academic &amp; institutional</h3>
+<ul class="sources">
+<li>Dell&rsquo;Acqua et al., HBS &mdash; <a href="https://www.hbs.edu/faculty/Pages/item.aspx?num=64700">hbs.edu</a></li>
+<li>Zamfirescu-Pereira et al., CHI 2023 &mdash; <a href="https://dl.acm.org/doi/pdf/10.1145/3544548.3581388">dl.acm.org</a> &middot; <a href="https://zamfi.net/">zamfi.net</a></li>
+<li>KPMG &times; UT Austin &mdash; <a href="https://kpmg.com/us/en/articles/2026/sophisticated-ai.html">kpmg.com</a> &middot; <a href="https://news.mccombs.utexas.edu/featured/behaviors-behind-high-impact-ai-use/">news.mccombs.utexas.edu</a></li>
+<li>NN/g AI literacy &mdash; <a href="https://www.nngroup.com/articles/ai-literacy/">nngroup.com</a></li>
+<li>Trane Technologies experiment &mdash; <a href="https://arxiv.org/html/2409.14511v2">arxiv.org</a></li>
+<li>Holtz et al., MIT Sloan &mdash; <a href="https://mitsloan.mit.edu/ideas-made-to-matter/study-generative-ai-results-depend-user-prompts-much-models">mitsloan.mit.edu</a></li>
+<li>Brynjolfsson / Peng key studies &mdash; <a href="https://datafield.dev/working-with-ai-tools-effectively/appendices/f-key-studies.html">datafield.dev</a></li>
+<li>Dell&rsquo;Acqua Cyborgs/Centaurs (secondary) &mdash; <a href="https://promptedbyeric.substack.com/p/i-dont-hide-that-ai-helped-i-dont">promptedbyeric.substack.com</a></li>
+<li>KPMG Melbourne / EY (secondary) &mdash; <a href="https://arxiv.org/pdf/2512.09088">arxiv.org</a></li>
+<li>Shanghai Jiao Tong survey (secondary) &mdash; <a href="https://www.ainchina.com/blog/china-ai-hallucination-blind-spot-crisis-2026/">ainchina.com</a></li>
+<li>Stanford legal RAG (secondary) &mdash; <a href="https://everyintel.ai/stanford-study-finds-ai-legal-research-tools-prone-to-hallucinations/">everyintel.ai</a></li>
+<li>CMU / Fiddler agent failure (secondary) &mdash; <a href="https://aireviewcore.com/ai-agent-failure-rate-explained-what-70-95-really-means/">aireviewcore.com</a></li>
+<li>Fanous et al. &mdash; <a href="https://arxiv.org/html/2602.17671v1">arxiv.org</a></li>
+<li>COLM persistence study (secondary) &mdash; <a href="https://humanumi.com/after-people-lost-access-to-ai-help-a-surprising-pattern-emerged/">humanumi.com</a></li>
+<li>UK DBT Copilot evaluation (secondary) &mdash; <a href="https://www.astrovion.com/blog/how-to-use-ai-to-manage-your-time-and-work-in-2026-what-the-research-actually-shows">astrovion.com</a></li>
+<li>Anthropic Economic Index &mdash; <a href="https://www.anthropic.com/research/economic-index-june-2026-report">anthropic.com</a></li>
+</ul>
+<h3>Sources &mdash; industry &amp; finance</h3>
+<ul class="sources">
+<li>NVIDIA financial services survey &mdash; <a href="https://blogs.nvidia.com/?p=89240">blogs.nvidia.com</a></li>
+<li>Smarsh UK FS survey &mdash; <a href="https://www.businesswire.com/news/home/20250625958908/en/New-Smarsh-UK-Survey-Shows-AI-Adoption-Surges-in-Financial-ServicesBut-Employees-Demand-Stronger-Guardrails">businesswire.com</a></li>
+<li>Kyriba CFO Survey 2025 &mdash; <a href="https://www.kyriba.com/resource/cfo-survey-2025-ai-driven-solutions/">kyriba.com</a></li>
+<li>FPSB planners research &mdash; <a href="https://professionalparaplanner.co.uk/new-research-uncovers-widespread-ai-adoption-among-financial-planners/">professionalparaplanner.co.uk</a></li>
+<li>Morningstar advisor adoption &mdash; <a href="https://www.fa-mag.com/news/ai-adoption-among-financial-advisors-slips--even-as-time-saving-benefits-grow-88755.html?section=144">fa-mag.com</a></li>
+<li>LSEG advisor work &mdash; <a href="https://www.fa-mag.com/news/ai-is-taking-over-more-advisor-work--why-one-firm-says-that-s-good-news-88357.html?issue=396">fa-mag.com</a></li>
+<li>Linktank adviser survey &mdash; <a href="https://www.fanews.co.za/article/intermediaries-brokers/7/general/1227/advisers-are-using-ai/44737">fanews.co.za</a></li>
+<li>Workday rework study &mdash; <a href="https://www.hrdive.com/news/ai-output-reduced-rework-low-quality-workday/810075/">hrdive.com</a></li>
+<li>BetterUp workslop study &mdash; <a href="https://www.hrgrapevine.com/us/content/article/2025-09-25-poorly-executed-ai-costing-firms-9m-a-year-impacting-trust-productivity">hrgrapevine.com</a></li>
+<li>Zapier workslop survey &mdash; <a href="https://www.itpro.com/technology/artificial-intelligence/workers-are-wasting-half-a-day-each-week-fixing-ai-workslop">itpro.com</a></li>
+<li>McKinsey State of AI &mdash; <a href="https://www.mckinsey.com/capabilities/people-and-organization/our-insights/the-organization-blog/how-ai-is-and-isnt-changing-the-future-of-work?utm_source=thebrief-newsletter.beehiiv.com&amp;utm_medium=referral&amp;utm_campaign=revolucao-da-ia-ou-fim-do-excel">mckinsey.com</a></li>
+<li>Gartner predictions &mdash; <a href="https://www.techpartner.news/news/gartner-half-of-business-decisions-to-be-automated-by-ai-by-2027-617908">techpartner.news</a> &middot; <a href="https://digitalterminal.in/trending/gartner-predicts-40-of-enterprises-will-decommission-autonomous-ai-agents-by-2027">digitalterminal.in</a></li>
+<li>BoE / FCA / ACA / KPMG (secondary) &mdash; <a href="https://relevant.software/blog/ai-in-fintech-statistics/">relevant.software</a> &middot; <a href="https://fintech.global/2026/09/18/can-financial-services-overcome-the-barriers-to-ai-adoption/">fintech.global</a></li>
+<li>WEF Future of Jobs 2025 &mdash; <a href="https://www.libertify.com/interactive-library/wef-future-of-jobs-report-2025/">libertify.com</a></li>
+<li>Training market &mdash; <a href="https://www.ainvest.com/news/million-americans-bought-ai-training-money-2608/">ainvest.com</a> &middot; <a href="https://dataintelo.com/report/skills-based-workforce-planning-ai-market">dataintelo.com</a> &middot; <a href="https://www.wiseguyreports.com/reports/artificial-intelligence-ai-in-corporate-training-market">wiseguyreports.com</a></li>
+<li>Market sizes &mdash; <a href="https://www.archivemarketresearch.com/reports/generative-ai-in-financial-services-market-10042">archivemarketresearch.com</a> &middot; <a href="https://www.researchandmarkets.com/reports/6156400/generative-ai-in-banking-finance-market">researchandmarkets.com</a> &middot; <a href="https://www.TechSciResearch.com/report/generative-ai-in-bfsi-market/24890.html">TechSciResearch.com</a></li>
+</ul>
+</section>
+<p><a href="../#work">&larr; Back to Our Products</a> &middot; <a href="../">Real Ninjas Intelligence home</a></p>
+</main>
+<footer>Research brief compiled October 17, 2026, from the studies and surveys cited above. Figures are as reported by their sources; vendor-commissioned surveys and single-source claims are flagged where they appear. &mdash; Real Ninjas Intelligence, Denver, CO</footer>
+<script>
+document.querySelectorAll('[data-f]').forEach(function(b){b.addEventListener('click',function(){
+document.querySelectorAll('[data-f]').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+document.querySelectorAll('#outcomes-table tbody tr').forEach(function(r){r.style.display=(b.dataset.f==='all'||r.dataset.k===b.dataset.f)?'':'none'});
+})});
+document.querySelectorAll('[data-h]').forEach(function(b){b.addEventListener('click',function(){
+document.querySelectorAll('[data-h]').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+document.getElementById('h-today').hidden=b.dataset.h!=='today';
+document.getElementById('h-future').hidden=b.dataset.h!=='future';
+})});
+</script>
+
+</body>
+</html>
