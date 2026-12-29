@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src blob:; frame-src blob:; object-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src blob:; frame-src blob:; object-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
 <title>Pin Notes — Real Ninjas Intelligence</title>
+<link rel="manifest" href="./pin-notes.webmanifest">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="./pin-notes-icon.svg" type="image/svg+xml">
 <meta name="description" content="Pin Notes: numbered pins on any visual, one note per pin, one batch.">
 <style>
   :root{--bg:#07090d;--panel:#0d1117;--panel2:#121822;--line:#232b38;--line2:#2e3949;--text:#e8edf4;--muted:#9aa7ba;--dim:#66738a;--red:#e8262f;--red2:#ff4750}
@@ -100,6 +103,7 @@
 <div class="page-head">
   <div class="brand">PIN <span>NOTES</span><small>REAL NINJAS INTELLIGENCE</small></div>
   <nav>
+    <button class="btn primary" id="installBtn" type="button" hidden>Install app</button>
     <a class="btn" href="orchestration-suite.html">Orchestration Suite</a>
   </nav>
 </div>
@@ -265,6 +269,15 @@
     pins=[];sel=-1;batchEl.value="";render();status("");
   });
   render();
+})();
+</script>
+<script>
+(function(){
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('./pin-notes-sw.js').catch(function(){});}
+  var deferred=null,btn=document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(btn)btn.hidden=false;});
+  if(btn)btn.addEventListener('click',function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){deferred=null;btn.hidden=true;});});
+  window.addEventListener('appinstalled',function(){if(btn)btn.hidden=true;});
 })();
 </script>
 </body>
