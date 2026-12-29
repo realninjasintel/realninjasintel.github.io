@@ -9,6 +9,7 @@
 <style>
   :root{--bg:#07090d;--panel:#0d1117;--panel2:#121822;--line:#232b38;--line2:#2e3949;--text:#e8edf4;--muted:#9aa7ba;--dim:#66738a;--red:#e8262f;--red2:#ff4750}
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
   .page-head{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
   .brand{font-size:22px;font-weight:900;letter-spacing:2px}
@@ -150,6 +151,7 @@
   "use strict";
   var stage=document.getElementById("stage"),shot=document.getElementById("shot"),sample=document.getElementById("sample");
   var pinsEl=document.getElementById("pins"),countEl=document.getElementById("count"),batchEl=document.getElementById("batch"),statusEl=document.getElementById("status");
+  var frame=document.getElementById("frame"),textview=document.getElementById("textview"),vid=document.getElementById("vid"),aud=document.getElementById("aud"),overlay=document.getElementById("overlay"),interactBtn=document.getElementById("interactBtn");
   var pins=[],sel=-1,imageName="sample visual",blobUrl=null;
   function status(m){statusEl.textContent=m;}
   function render(){
@@ -189,7 +191,6 @@
     pins.push({x:Math.min(100,Math.max(0,x)),y:Math.min(100,Math.max(0,y)),note:""});
     sel=pins.length-1;render();focusNote(sel);status("");
   });
-  var frame=document.getElementById("frame"),textview=document.getElementById("textview"),vid=document.getElementById("vid"),aud=document.getElementById("aud"),overlay=document.getElementById("overlay"),interactBtn=document.getElementById("interactBtn");
   var TEXT_EXT=["txt","md","json","csv","xml","css","js","ts","py","java","c","cpp","h","sh","yml","yaml","toml","ini","log"];
   function hideAll(){[shot,frame,textview,vid,aud].forEach(function(el){el.hidden=true;});sample.hidden=true;
     shot.removeAttribute("src");frame.removeAttribute("src");vid.removeAttribute("src");aud.removeAttribute("src");textview.textContent="";
@@ -221,7 +222,7 @@
         });
         if(f.size>2*1024*1024)status("Text preview capped at 2 MB.");
         textview.hidden=false;show(f);
-      });
+      }).catch(function(){status("Could not read that file.");sample.hidden=false;});
     }else{status("Unsupported file type.");sample.hidden=false;}
   }
   interactBtn.addEventListener("click",function(){
@@ -229,11 +230,12 @@
     interactBtn.textContent=off?"Pin mode":"Interact";
   });
   overlay.addEventListener("wheel",function(e){if(!textview.hidden){textview.scrollTop+=e.deltaY;e.preventDefault();}},{passive:false});
-  document.getElementById("file").addEventListener("change",function(e){loadFile(e.target.files[0]);});
+  document.getElementById("file").addEventListener("change",function(e){var f=e.target.files[0];e.target.value="";loadFile(f);});
   ["dragenter","dragover"].forEach(function(ev){stage.addEventListener(ev,function(e){e.preventDefault();stage.classList.add("drag");});});
   ["dragleave","drop"].forEach(function(ev){stage.addEventListener(ev,function(e){e.preventDefault();stage.classList.remove("drag");});});
   stage.addEventListener("drop",function(e){loadFile(e.dataTransfer.files[0]);});
   document.addEventListener("paste",function(e){
+    if(e.target&&(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT"))return;
     var items=(e.clipboardData||{}).items||[];
     for(var i=0;i<items.length;i++){if(items[i].kind==="file"){loadFile(items[i].getAsFile());break;}}
   });
