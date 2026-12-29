@@ -221,6 +221,7 @@ body{padding-top:0}
     <li><a href="./about.html">About</a></li>
     <li><a href="./#services">Services</a></li>
     <li><a href="./#work">Our Products</a></li>
+    <li><a href="./#podcast">Podcast</a></li>
     <li><a href="./#customers">Our Customers</a></li>
     <li><a href="./#wire">The Wire</a></li>
     <li><a href="./account.html">Login / Signup</a></li>
@@ -290,12 +291,12 @@ body{padding-top:0}
     </div>
   </section>
 
-  <section class="section" id="about">
+  <section class="section" id="podcast" aria-labelledby="podcast-title">
     <div class="wrap narrow">
-      <div class="eyebrow">About</div>
-      <h2>Smarter people. Sharper decisions.</h2>
+      <div class="eyebrow">Podcast</div>
+      <h2 id="podcast-title">Something to Root For</h2>
       <div class="podcast-card">
-        <strong>Hear the story</strong>
+        <strong>The Piper Inn story</strong>
         <p>“Something to Root For — The Jarred Trinkle Story” — how the studio started, told in full by its founder.</p>
         <a class="btn secondary" href="https://www.youtube.com/watch?v=VDMjNH21z9A" target="_blank" rel="noopener">Listen to the podcast</a>
       </div>
@@ -305,13 +306,19 @@ body{padding-top:0}
     <div class="wrap">
       <div class="eyebrow">The work</div>
       <h2 id="work-title">Our Products</h2>
-      <p class="lede">Six flagship products from the studio.</p>
+      <p class="lede">Seven flagship products from the studio.</p>
       <div class="snap-grid">
         <article class="snap-card">
           <h3>Compact Checkout</h3>
           <p class="snap-kind">Payments protocol</p>
           <p>A checkout protocol that replaces bloated payment flows with compact, signed, checksummed payment-intent packets — rendered and approved on the buyer’s device before anything settles. In a live PayPal sandbox capture, it used 2.24× fewer tokens than the conventional flow.</p>
           <p class="snap-actions"><a class="btn secondary" href="https://youtu.be/JwyQO3W24Qc" target="_blank" rel="noopener">Watch the demo</a><a class="btn secondary" href="https://github.com/realninjasintel/compact-checkout" target="_blank" rel="noopener">Public repo</a></p>
+        </article>
+        <article class="snap-card snap-wide">
+          <h3>Deep Blue</h3>
+          <p class="snap-kind">Game</p>
+          <p>A neon-punk fish-shooting arcade game. Play it right here in the browser.</p>
+          <div class="demo-slot demo-wide" data-demo="apps/deep-blue.html" data-title="Deep Blue demo"></div>
         </article>
         <article class="snap-card">
           <h3>AI Output Verifier</h3>
@@ -343,11 +350,11 @@ body{padding-top:0}
           <p>The studio&rsquo;s storytelling arm — original horror anthologies on YouTube: night-shift confessions, rules horror, and sleep editions, with new videos published daily.</p>
           <p class="snap-actions"><a class="btn secondary" href="https://www.youtube.com/@RealNinjasEntertainment" target="_blank" rel="noopener">Watch on YouTube</a></p>
         </article>
-        <article class="snap-card snap-wide">
-          <h3>Deep Blue</h3>
-          <p class="snap-kind">Game</p>
-          <p>A neon-punk fish-shooting arcade game. Play it right here in the browser.</p>
-          <div class="demo-slot demo-wide" data-demo="apps/deep-blue.html" data-title="Deep Blue demo"></div>
+        <article class="snap-card">
+          <h3>AI Skill Gaps and Market Relevance</h3>
+          <p class="snap-kind">AI skills assessment</p>
+          <p>Skill gaps, mapped against where the market is moving.</p>
+          <p class="snap-actions"><span class="btn secondary" aria-disabled="true">Coming soon</span></p>
         </article>
       </div>
     </div>
