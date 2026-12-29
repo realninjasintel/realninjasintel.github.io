@@ -238,7 +238,7 @@ body{padding-top:0}
 
 <style>
 .adstrip{overflow:hidden;margin:20px 0 2px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.adstrip-track{display:flex;width:max-content;animation:adstrip-scroll 25s linear infinite}
+.adstrip-track{display:flex;width:max-content;animation:adstrip-scroll 25s linear infinite;animation-play-state:running;will-change:transform}
 .adstrip:hover .adstrip-track,.adstrip:focus-within .adstrip-track{animation-play-state:paused}
 .adstrip-set{display:flex;gap:12px;padding-right:12px}
 @keyframes adstrip-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
